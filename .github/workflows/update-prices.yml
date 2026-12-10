@@ -15,15 +15,12 @@ jobs:
       - name: Изтегляне на текущата база
         uses: actions/checkout@v4
 
-      - name: Извличане на цени, марки и разфасовки от Kolkostruva.bg
+      - name: Извличане на пълния каталог от Kolkostruva.bg
         env:
           TZ: Europe/Sofia
         run: |
           python3 - << 'PY'
           import csv, datetime, io, json, re, urllib.request, zipfile
-
-          with open("prices.json", "r", encoding="utf-8") as f:
-              db = json.load(f)
 
           EKATTE_TO_CITY = {
               "63427": "Русе", "68134": "София", "56784": "Пловдив", "10135": "Варна",
@@ -32,39 +29,26 @@ jobs:
               "83510": "Шумен", "77195": "Хасково",
           }
 
-          # (задължителни думи, забранени думи, задължителен regex за разфасовка)
-          PRODUCT_RULES = {
-              "eggs10": (["яйца"], ["пъдпъд", "шоколад", "киндер", "6 бр", "6бр", "12 бр", "15 бр", "18 бр", "20 бр", "30 бр"], r"(?:\b10\b|10\s*бр)"),
-              "milk3": (["прясно мляко"], ["сухо", "конденз", "кокос", "бадем", "овес", "соев", "200", "250", "500"], None),
-              "yogurt36": (["кисело мляко"], ["плодов", "айрян", "напитка", "цедено", "1000", "1 кг", "1кг", "кофа"], None),
-              "chicken_fillet": (["пилешко филе", "пилешки гърди"], ["паниран", "пушен", "шунка", "200г", "250г", "300г"], None),
-              "pork_neck": (["свински врат"], ["пушен", "маринован", "200г", "300г"], None),
-              "minced_meat": (["кайма"], ["веган", "соев", "200г", "250г"], None),
-              "white_cheese": (["сирене"], ["топен", "крема", "кашкавал", "бри", "синьо", "моцарела", "150г", "200г", "250г", "300г"], None),
-              "kashkaval": (["кашкавал"], ["паниран", "топен", "150г", "200г", "250г", "300г"], None),
-              "butter250": (["краве масло", "масло 82"], ["олио", "слънчоглед", "маслин", "зехтин", "маргарин", "фъстъч", "125", "100"], r"250\s*г"),
-              "bread_white": (["бял хляб", "хляб бял", "хляб добруджа"], ["пълнозърнест", "ръжен", "типов", "галета"], None),
-              "bread_whole": (["пълнозърнест хляб", "хляб пълнозърнест", "типов хляб"], ["галета"], None),
-              "oil1l": (["слънчогледово олио", "олио"], ["зехтин", "маслин", "кокос", "мотор", "масло", "500", "2 л", "3 л", "5 л"], None),
-              "sugar1kg": (["бяла захар", "захар кристал", "захар"], ["пудра", "кафява", "ванилова", "500г"], None),
-              "flour1kg": (["брашно"], ["царевич", "овес", "бадем", "ориз", "500г"], None),
-              "rice1kg": (["ориз"], ["мляко", "брашно", "бисквит", "галет", "500г"], None),
-              "beans1kg": (["бял боб", "боб"], ["консерва", "зелен", "шарен", "500г"], None),
-              "lentils1kg": (["леща"], ["консерва", "червена", "500г"], None),
-              "spaghetti500": (["спагети"], ["сос"], None),
-              "potatoes": (["картофи"], ["бланширан", "замразен", "чипс", "пюре"], None),
-              "tomatoes": (["домати"], ["консерва", "белен", "пюре", "сок", "сушен"], None),
-              "cucumbers": (["краставици"], ["кисел", "корнишон", "маринован"], None),
-              "onion": (["кромид лук", "лук кромид", "стар лук"], ["пресен", "зелен", "червен", "праз", "пържен"], None),
-              "bananas": (["банани"], ["чипс", "сушен"], None),
-              "apples": (["ябълки"], ["сок", "оцет", "чипс"], None),
-              "lemons": (["лимони"], ["сок", "лимонена"], None),
-              "coffee_beans": (["кафе на зърна"], ["разтворимо", "капсули", "200г", "250г"], None),
-              "coffee_ground": (["мляно кафе", "кафе мляно"], ["зърна", "разтворимо", "капсули"], None),
-              "water15": (["минерална вода", "изворна вода"], ["газирана", "тоник", "500", "0.5", "5 л", "10 л", "11 л"], None),
-              "toilet_paper": (["тоалетна хартия"], ["кухненска", "мокра"], None),
-              "detergent": (["капсули за пране", "перилен препарат"], ["омекотител", "съдомиялна"], None),
+          CITY_SLUGS = {
+              "Русе": "ruse", "София": "sofia", "Пловдив": "plovdiv", "Варна": "varna",
+              "Бургас": "burgas", "Стара Загора": "stara_zagora", "Плевен": "pleven",
+              "Велико Търново": "veliko_tarnovo", "Благоевград": "blagoevgrad",
+              "Добрич": "dobrich", "Шумен": "shumen", "Хасково": "haskovo",
           }
+
+          BRAND_MAP = {
+              "bulgarche": "булгарче", "vereya": "верея", "olympus": "олимпус",
+              "madzharov": "маджаров", "rodopeya": "родопея", "pilos": "пилос",
+              "danone": "данон", "activia": "активия", "biser": "бисер",
+              "kaliakra": "калиакра", "lavazza": "лаваца", "jacobs": "якобс",
+              "devin": "девин", "bankya": "банкя", "pirinsko": "пиринско",
+              "kamenitza": "каменица", "zagorka": "загорка", "ariana": "ариана",
+              "coca-cola": "кока кола", "coca cola": "кока кола", "fanta": "фанта",
+              "milka": "милка", "savex": "савекс", "ariel": "ариел",
+              "persil": "персил", "lenor": "ленор", "zewa": "зева", "emeka": "емека"
+          }
+
+          STOP_WORDS = {"масленост", "масленос", "охладено", "охладен", "опаковка", "размер", "клас", "тип", "бр"}
 
           def detect_chain(fn):
               low = fn.lower()
@@ -78,7 +62,7 @@ jobs:
               c = re.sub(r"\D", "", str(code or "")).zfill(5)
               if c in EKATTE_TO_CITY: return EKATTE_TO_CITY[c]
               s = str(st or "").lower()
-              for city in db.get("cities", []):
+              for city in CITY_SLUGS:
                   if city.lower() in s: return city
               return None
 
@@ -87,20 +71,25 @@ jobs:
               s = re.sub(r"[^\d.]", "", str(v).replace(",", ".").strip())
               try:
                   p = float(s)
-                  return p if 0.15 <= p <= 150.0 else None
+                  return round(p, 2) if 0.10 <= p <= 200.0 else None
               except ValueError:
                   return None
 
-          def match_product(name):
-              low = name.lower()
-              for pid, (inc, exc, rx) in PRODUCT_RULES.items():
-                  if any(k in low for k in inc) and not any(k in low for k in exc):
-                      if rx is None or re.search(rx, low):
-                          return pid
-              return None
+          def make_key(name):
+              s = name.lower().replace(",", ".")
+              for lat, cyr in BRAND_MAP.items():
+                  s = s.replace(lat, cyr)
+              s = re.sub(r"(\d+(?:\.\d+)?)\s*(л|l)\b", r"\1л", s)
+              s = re.sub(r"(\d+(?:\.\d+)?)\s*(г|гр|g)\b", r"\1г", s)
+              s = re.sub(r"(\d+(?:\.\d+)?)\s*(кг|kg)\b", r"\1кг", s)
+              s = re.sub(r"(\d+(?:\.\d+)?)\s*(мл|ml)\b", r"\1мл", s)
+              s = re.sub(r"(\d+)\s*бр\b", r"\1бр", s)
+              s = s.replace("1000мл", "1л").replace("1000г", "1кг").replace("0.5л", "500мл")
+              tokens = re.findall(r"[а-яa-z0-9.%]+", s)
+              clean = sorted(set(t for t in tokens if len(t) > 1 and t not in STOP_WORDS))
+              return "|".join(clean[:6]) if clean else s[:40]
 
-          zip_bytes, archive_date = None, None
-          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/1.1)"}
+          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/2.0)"}
           today = datetime.date.today()
           urls = [(today - datetime.timedelta(days=d)).strftime("https://kolkostruva.bg/opendata_files/%Y-%m-%d.zip") for d in range(0, 5)]
 
@@ -112,13 +101,12 @@ jobs:
           except Exception:
               pass
 
+          zip_bytes = None
           for u in urls:
               try:
                   with urllib.request.urlopen(urllib.request.Request(u, headers=headers), timeout=45) as r:
                       if r.status == 200:
                           zip_bytes = r.read()
-                          m = re.search(r"(\d{4}-\d{2}-\d{2})", u)
-                          archive_date = m.group(1) if m else today.strftime("%Y-%m-%d")
                           break
               except Exception:
                   pass
@@ -126,8 +114,10 @@ jobs:
           if not zip_bytes:
               raise SystemExit(0)
 
-          glob_data = {pid: {s: [] for s in db["stores"]} for pid in PRODUCT_RULES}
-          city_data = {pid: {c: {s: [] for s in db["stores"]} for c in db["cities"]} for pid in PRODUCT_RULES}
+          # city -> match_key -> chain -> (price, original_name)
+          city_grouped = {c: {} for c in CITY_SLUGS}
+          # city -> chain -> original_name -> min_price
+          city_store_raw = {c: {"Lidl": {}, "Kaufland": {}, "Billa": {}, "METRO": {}} for c in CITY_SLUGS}
 
           with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
               for fn in zf.namelist():
@@ -147,63 +137,56 @@ jobs:
                   next(reader, None)
                   for row in reader:
                       if len(row) < 6: continue
+                      city = detect_city(row[0], row[1])
+                      if not city: continue
                       prod_name = re.sub(r"\s+", " ", row[2].strip())
+                      if len(prod_name) < 3: continue
                       reg = parse_price(row[5])
                       promo = parse_price(row[6]) if len(row) > 6 else None
                       price = promo if (promo and reg and promo < reg) else reg
                       if not price: continue
-                      pid = match_product(prod_name)
-                      if not pid: continue
-                      glob_data[pid][chain].append((price, prod_name))
-                      city = detect_city(row[0], row[1])
-                      if city and city in city_data[pid]:
-                          city_data[pid][city][chain].append((price, prod_name))
 
-          def pick_best(entries):
-              entries.sort(key=lambda x: x[0])
-              idx = max(0, len(entries) // 4)
-              return round(entries[idx][0], 2), entries[idx][1]
+                      prev_raw = city_store_raw[city][chain].get(prod_name)
+                      if prev_raw is None or price < prev_raw:
+                          city_store_raw[city][chain][prod_name] = price
 
-          for item in db["items"]:
-              pid = item["id"]
-              if pid not in PRODUCT_RULES: continue
-              item["names"] = item.get("names", {})
-              for chain in db["stores"]:
-                  vals = glob_data[pid][chain]
-                  if vals:
-                      p, nm = pick_best(vals)
-                      item["prices"][chain] = p
-                      item["names"][chain] = nm
-              item["city_prices"] = item.get("city_prices", {})
-              item["city_names"] = item.get("city_names", {})
-              for city in db["cities"]:
-                  cp, cn, has_any = {}, {}, False
-                  for chain in db["stores"]:
-                      cvals = city_data[pid][city][chain]
-                      if cvals:
-                          p, nm = pick_best(cvals)
-                          cp[chain] = p
-                          cn[chain] = nm
-                          has_any = True
-                      else:
-                          cp[chain] = item["prices"].get(chain)
-                          cn[chain] = item["names"].get(chain, "")
-                  if has_any:
-                      item["city_prices"][city] = cp
-                      item["city_names"][city] = cn
+                      key = make_key(prod_name)
+                      bucket = city_grouped[city].setdefault(key, {})
+                      prev = bucket.get(chain)
+                      if prev is None or price < prev[0]:
+                          bucket[chain] = (price, prod_name)
 
-          db["updated_at"] = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
-          with open("prices.json", "w", encoding="utf-8") as f:
-              json.dump(db, f, ensure_ascii=False, indent=2)
+          now_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
+
+          for city, slug in CITY_SLUGS.items():
+              items = []
+              # Сортираме първо продуктите, които ги има в повече магазини
+              sorted_buckets = sorted(city_grouped[city].items(), key=lambda kv: (-len(kv[1]), list(kv[1].values())[0][1]))
+              for idx, (key, chains_map) in enumerate(sorted_buckets[:900]):
+                  display_name = min(chains_map.values(), key=lambda x: len(x[1]))[1]
+                  prices = {ch: val[0] for ch, val in chains_map.items()}
+                  names = {ch: val[1] for ch, val in chains_map.items()}
+                  items.append({"id": f"{slug}_{idx}", "name": display_name, "prices": prices, "names": names})
+
+              catalog = {}
+              for ch in ["Lidl", "Kaufland", "Billa", "METRO"]:
+                  sorted_ch = sorted(city_store_raw[city][ch].items(), key=lambda x: x[0])
+                  catalog[ch] = [[nm, pr] for nm, pr in sorted_ch[:700]]
+
+              out = {"updated_at": now_str, "city": city, "items": items, "catalog": catalog}
+              with open(f"prices_{slug}.json", "w", encoding="utf-8") as f:
+                  json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+
+          print("Готово! Генерирани са каталозите за всички градове.")
           PY
 
-      - name: Запазване на новите цени
+      - name: Запазване на каталозите
         run: |
           git config user.name "CenaMarket Bot"
           git config user.email "bot@cenamarket.local"
-          git add prices.json
+          git add prices_*.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: цени с марки и разфасовки [skip ci]"
+            git commit -m "chore: пълен продуктов каталог по градове [skip ci]"
             git push
           fi
           
