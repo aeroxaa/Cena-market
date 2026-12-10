@@ -1,0 +1,212 @@
+name: Build CenaMarket APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Изтегляне на файловете
+        uses: actions/checkout@v4
+
+      - name: Сглобяване и подписване на CenaMarket.apk
+        run: |
+          set -e
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          PLATFORM_JAR=$(ls -d "$ANDROID_HOME/platforms/android-"*/android.jar | sort -V | tail -n 1)
+
+          mkdir -p app/src/main/java/bg/cenamarket/app
+          mkdir -p app/src/main/assets
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
+          mkdir -p build/gen build/classes build/dex
+
+          cp index.html app/src/main/assets/
+          cp prices.json app/src/main/assets/
+          [ -f manifest.json ] && cp manifest.json app/src/main/assets/
+
+          python3 - << 'PY'
+          import struct, zlib
+          w = h = 192
+          rows = []
+          for y in range(h):
+              row = bytearray([0])
+              for x in range(w):
+                  in_basket = (54 <= x <= 138 and 72 <= y <= 122) and not (64 <= x <= 128 and 82 <= y <= 112)
+                  in_handle = (38 <= x <= 58 and 56 <= y <= 66) or (50 <= x <= 60 and 56 <= y <= 82)
+                  in_wheel1 = (x - 72)**2 + (y - 136)**2 <= 100
+                  in_wheel2 = (x - 122)**2 + (y - 136)**2 <= 100
+                  if in_basket or in_handle or in_wheel1 or in_wheel2:
+                      row.extend([255, 255, 255, 255])
+                  else:
+                      row.extend([5, 150, 105, 255])
+              rows.append(bytes(row))
+          raw = b"".join(rows)
+          def chunk(tag, data):
+              return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          with open("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "wb") as f:
+              f.write(png)
+          PY
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="bg.cenamarket.app">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:label="CenaMarket"
+                  android:icon="@mipmap/ic_launcher"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/bg/cenamarket/app/MainActivity.java
+          package bg.cenamarket.app;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import java.io.InputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.util.HashMap;
+          import java.util.Map;
+
+          public class MainActivity extends Activity {
+              private WebView webView;
+              private static final String REMOTE_PRICES_URL = "__REMOTE_PRICES_URL__";
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  webView = new WebView(this);
+                  setContentView(webView);
+
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  settings.setAllowFileAccessFromFileURLs(true);
+                  settings.setAllowUniversalAccessFromFileURLs(true);
+
+                  webView.setWebChromeClient(new WebChromeClient());
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                          String url = request.getUrl().toString();
+                          if (url.contains("prices.json")) {
+                              try {
+                                  URL remote = new URL(REMOTE_PRICES_URL + "?t=" + System.currentTimeMillis());
+                                  HttpURLConnection conn = (HttpURLConnection) remote.openConnection();
+                                  conn.setConnectTimeout(3000);
+                                  conn.setReadTimeout(3000);
+                                  if (conn.getResponseCode() == 200) {
+                                      WebResourceResponse resp = new WebResourceResponse("application/json", "UTF-8", conn.getInputStream());
+                                      Map<String, String> headers = new HashMap<>();
+                                      headers.put("Access-Control-Allow-Origin", "*");
+                                      resp.setResponseHeaders(headers);
+                                      return resp;
+                                  }
+                              } catch (Exception ignored) {}
+                              try {
+                                  WebResourceResponse resp = new WebResourceResponse("application/json", "UTF-8", getAssets().open("prices.json"));
+                                  Map<String, String> headers = new HashMap<>();
+                                  headers.put("Access-Control-Allow-Origin", "*");
+                                  resp.setResponseHeaders(headers);
+                                  return resp;
+                              } catch (Exception ignored) {}
+                          }
+                          return super.shouldInterceptRequest(view, request);
+                      }
+                  });
+
+                  webView.loadUrl("file:///android_asset/index.html");
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+          }
+          EOF
+
+          sed -i "s|__REMOTE_PRICES_URL__|https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/prices.json|g" app/src/main/java/bg/cenamarket/app/MainActivity.java
+
+          "$BUILD_TOOLS/aapt2" compile --dir app/src/main/res -o build/res.zip
+          "$BUILD_TOOLS/aapt2" link \
+            -o build/unsigned-unaligned.apk \
+            -I "$PLATFORM_JAR" \
+            --manifest app/src/main/AndroidManifest.xml \
+            -A app/src/main/assets \
+            --java build/gen \
+            --min-sdk-version 24 \
+            --target-sdk-version 34 \
+            --version-code 1 \
+            --version-name "1.0" \
+            build/res.zip
+
+          javac -source 11 -target 11 \
+            -classpath "$PLATFORM_JAR" \
+            -d build/classes \
+            build/gen/bg/cenamarket/app/R.java \
+            app/src/main/java/bg/cenamarket/app/MainActivity.java
+
+          "$BUILD_TOOLS/d8" --lib "$PLATFORM_JAR" --min-api 24 --output build/dex $(find build/classes -name "*.class")
+          (cd build/dex && zip -u ../unsigned-unaligned.apk classes.dex)
+          "$BUILD_TOOLS/zipalign" -f -p 4 build/unsigned-unaligned.apk build/unsigned.apk
+
+          keytool -genkeypair -v \
+            -keystore build/debug.keystore \
+            -storepass android \
+            -alias cenamarket \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=CenaMarket, OU=App, O=CenaMarket, L=Ruse, S=Ruse, C=BG"
+
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks build/debug.keystore \
+            --ks-pass pass:android \
+            --ks-key-alias cenamarket \
+            --key-pass pass:android \
+            --out CenaMarket.apk \
+            build/unsigned.apk
+
+          "$BUILD_TOOLS/apksigner" verify CenaMarket.apk
+
+      - name: Публикуване на CenaMarket.apk за директно сваляне
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes || true
+          gh release create latest CenaMarket.apk \
+            --title "CenaMarket APK" \
+            --notes "Свали CenaMarket.apk и го инсталирай директно на Android телефона."
+            
