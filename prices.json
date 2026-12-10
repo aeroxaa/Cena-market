@@ -1,6 +1,6 @@
 {
-  "updated_at": "10.12.2026 07:30",
-  "source": "Kolkostruva.bg / Дневна база",
+  "updated_at": "10.12.2026 19:57",
+  "source": "Kolkostruva.bg / КЗП (09.12.2026)",
   "cities": [
     "Русе",
     "София",
@@ -15,37 +15,2489 @@
     "Шумен",
     "Хасково"
   ],
-  "stores": ["Lidl", "Kaufland", "Billa", "METRO"],
+  "stores": [
+    "Lidl",
+    "Kaufland",
+    "Billa",
+    "METRO"
+  ],
   "items": [
-    { "id": "eggs10", "name": "Яйца размер M (10 бр.)", "unit": "опак.", "prices": { "Lidl": 2.19, "Kaufland": 2.15, "Billa": 2.35, "METRO": 2.09 }, "city_prices": {} },
-    { "id": "milk3", "name": "Прясно мляко 3% (1 л)", "unit": "л", "prices": { "Lidl": 1.39, "Kaufland": 1.35, "Billa": 1.49, "METRO": 1.32 }, "city_prices": {} },
-    { "id": "yogurt36", "name": "Кисело мляко 3.6% (400 г)", "unit": "бр.", "prices": { "Lidl": 0.79, "Kaufland": 0.75, "Billa": 0.85, "METRO": 0.74 }, "city_prices": {} },
-    { "id": "chicken_fillet", "name": "Пилешко филе охладено (1 кг)", "unit": "кг", "prices": { "Lidl": 6.49, "Kaufland": 6.29, "Billa": 6.89, "METRO": 6.19 }, "city_prices": {} },
-    { "id": "pork_neck", "name": "Свински врат без кост (1 кг)", "unit": "кг", "prices": { "Lidl": 5.89, "Kaufland": 5.69, "Billa": 6.19, "METRO": 5.59 }, "city_prices": {} },
-    { "id": "minced_meat", "name": "Кайма смес охладена (1 кг)", "unit": "кг", "prices": { "Lidl": 4.99, "Kaufland": 4.89, "Billa": 5.29, "METRO": 4.79 }, "city_prices": {} },
-    { "id": "white_cheese", "name": "Краве сирене саламурено (1 кг)", "unit": "кг", "prices": { "Lidl": 7.49, "Kaufland": 7.29, "Billa": 7.89, "METRO": 7.15 }, "city_prices": {} },
-    { "id": "kashkaval", "name": "Кашкавал от краве мляко (1 кг)", "unit": "кг", "prices": { "Lidl": 9.99, "Kaufland": 9.79, "Billa": 10.49, "METRO": 9.59 }, "city_prices": {} },
-    { "id": "butter250", "name": "Краве масло 82% (250 г)", "unit": "бр.", "prices": { "Lidl": 2.69, "Kaufland": 2.59, "Billa": 2.89, "METRO": 2.55 }, "city_prices": {} },
-    { "id": "bread_white", "name": "Хляб бял нарязан (650 г)", "unit": "бр.", "prices": { "Lidl": 0.89, "Kaufland": 0.85, "Billa": 0.95, "METRO": 0.84 }, "city_prices": {} },
-    { "id": "bread_whole", "name": "Хляб пълнозърнест (500 г)", "unit": "бр.", "prices": { "Lidl": 1.09, "Kaufland": 1.05, "Billa": 1.15, "METRO": 1.02 }, "city_prices": {} },
-    { "id": "oil1l", "name": "Слънчогледово олио (1 л)", "unit": "л", "prices": { "Lidl": 1.59, "Kaufland": 1.55, "Billa": 1.69, "METRO": 1.49 }, "city_prices": {} },
-    { "id": "sugar1kg", "name": "Бяла захар (1 кг)", "unit": "кг", "prices": { "Lidl": 0.99, "Kaufland": 0.95, "Billa": 1.09, "METRO": 0.92 }, "city_prices": {} },
-    { "id": "flour1kg", "name": "Брашно тип 500 (1 кг)", "unit": "кг", "prices": { "Lidl": 0.79, "Kaufland": 0.75, "Billa": 0.85, "METRO": 0.72 }, "city_prices": {} },
-    { "id": "rice1kg", "name": "Ориз бисерен (1 кг)", "unit": "кг", "prices": { "Lidl": 1.69, "Kaufland": 1.65, "Billa": 1.79, "METRO": 1.59 }, "city_prices": {} },
-    { "id": "beans1kg", "name": "Бял боб (1 кг)", "unit": "кг", "prices": { "Lidl": 2.29, "Kaufland": 2.19, "Billa": 2.45, "METRO": 2.15 }, "city_prices": {} },
-    { "id": "lentils1kg", "name": "Леща кафява (1 кг)", "unit": "кг", "prices": { "Lidl": 1.99, "Kaufland": 1.89, "Billa": 2.15, "METRO": 1.85 }, "city_prices": {} },
-    { "id": "spaghetti500", "name": "Спагети (500 г)", "unit": "бр.", "prices": { "Lidl": 0.85, "Kaufland": 0.89, "Billa": 0.99, "METRO": 0.79 }, "city_prices": {} },
-    { "id": "potatoes", "name": "Картофи (1 кг)", "unit": "кг", "prices": { "Lidl": 0.69, "Kaufland": 0.65, "Billa": 0.79, "METRO": 0.62 }, "city_prices": {} },
-    { "id": "tomatoes", "name": "Домати червени (1 кг)", "unit": "кг", "prices": { "Lidl": 2.29, "Kaufland": 2.19, "Billa": 2.49, "METRO": 2.15 }, "city_prices": {} },
-    { "id": "cucumbers", "name": "Краставици дългоплодни (1 кг)", "unit": "кг", "prices": { "Lidl": 1.99, "Kaufland": 1.89, "Billa": 2.19, "METRO": 1.85 }, "city_prices": {} },
-    { "id": "onion", "name": "Кромид лук (1 кг)", "unit": "кг", "prices": { "Lidl": 0.65, "Kaufland": 0.62, "Billa": 0.75, "METRO": 0.59 }, "city_prices": {} },
-    { "id": "bananas", "name": "Банани (1 кг)", "unit": "кг", "prices": { "Lidl": 1.49, "Kaufland": 1.45, "Billa": 1.59, "METRO": 1.42 }, "city_prices": {} },
-    { "id": "apples", "name": "Ябълки червени (1 кг)", "unit": "кг", "prices": { "Lidl": 1.19, "Kaufland": 1.15, "Billa": 1.29, "METRO": 1.09 }, "city_prices": {} },
-    { "id": "lemons", "name": "Лимони (1 кг)", "unit": "кг", "prices": { "Lidl": 1.59, "Kaufland": 1.55, "Billa": 1.69, "METRO": 1.49 }, "city_prices": {} },
-    { "id": "coffee_beans", "name": "Кафе на зърна (1 кг)", "unit": "кг", "prices": { "Lidl": 12.99, "Kaufland": 12.49, "Billa": 13.99, "METRO": 11.99 }, "city_prices": {} },
-    { "id": "coffee_ground", "name": "Мляно кафе (250 г)", "unit": "бр.", "prices": { "Lidl": 2.79, "Kaufland": 2.69, "Billa": 2.99, "METRO": 2.59 }, "city_prices": {} },
-    { "id": "water15", "name": "Минерална вода (1.5 л)", "unit": "бр.", "prices": { "Lidl": 0.45, "Kaufland": 0.42, "Billa": 0.49, "METRO": 0.39 }, "city_prices": {} },
-    { "id": "toilet_paper", "name": "Тоалетна хартия 3 пласта (8 ролки)", "unit": "опак.", "prices": { "Lidl": 3.19, "Kaufland": 3.09, "Billa": 3.49, "METRO": 2.99 }, "city_prices": {} },
-    { "id": "detergent", "name": "Капсули за пране (30 бр.)", "unit": "опак.", "prices": { "Lidl": 7.99, "Kaufland": 7.79, "Billa": 8.49, "METRO": 7.49 }, "city_prices": {} }
+    {
+      "id": "eggs10",
+      "name": "Яйца размер M (10 бр.)",
+      "unit": "опак.",
+      "prices": {
+        "Lidl": 2.49,
+        "Kaufland": 1.2,
+        "Billa": 2.29,
+        "METRO": 1.59
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.91
+        },
+        "София": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.91
+        },
+        "Пловдив": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.91
+        },
+        "Варна": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.86
+        },
+        "Бургас": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.59
+        },
+        "Стара Загора": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.59
+        },
+        "Плевен": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.55
+        },
+        "Велико Търново": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.91
+        },
+        "Благоевград": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.49
+        },
+        "Добрич": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.59
+        },
+        "Шумен": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.59
+        },
+        "Хасково": {
+          "Lidl": 2.49,
+          "Kaufland": 1.2,
+          "Billa": 2.29,
+          "METRO": 1.59
+        }
+      }
+    },
+    {
+      "id": "milk3",
+      "name": "Прясно мляко 3% (1 л)",
+      "unit": "л",
+      "prices": {
+        "Lidl": 1.22,
+        "Kaufland": 1.63,
+        "Billa": 1.73,
+        "METRO": 1.33
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "София": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Пловдив": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Варна": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Бургас": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Стара Загора": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Плевен": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Велико Търново": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Благоевград": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Добрич": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Шумен": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        },
+        "Хасково": {
+          "Lidl": 1.22,
+          "Kaufland": 1.63,
+          "Billa": 1.73,
+          "METRO": 1.33
+        }
+      }
+    },
+    {
+      "id": "yogurt36",
+      "name": "Кисело мляко 3.6% (400 г)",
+      "unit": "бр.",
+      "prices": {
+        "Lidl": 0.59,
+        "Kaufland": 0.79,
+        "Billa": 0.65,
+        "METRO": 0.59
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.59,
+          "Kaufland": 0.8,
+          "Billa": 0.65,
+          "METRO": 0.6
+        },
+        "София": {
+          "Lidl": 0.59,
+          "Kaufland": 0.8,
+          "Billa": 0.65,
+          "METRO": 0.6
+        },
+        "Пловдив": {
+          "Lidl": 0.59,
+          "Kaufland": 0.76,
+          "Billa": 0.65,
+          "METRO": 0.59
+        },
+        "Варна": {
+          "Lidl": 0.59,
+          "Kaufland": 0.79,
+          "Billa": 0.65,
+          "METRO": 0.59
+        },
+        "Бургас": {
+          "Lidl": 0.59,
+          "Kaufland": 0.76,
+          "Billa": 0.69,
+          "METRO": 0.59
+        },
+        "Стара Загора": {
+          "Lidl": 0.59,
+          "Kaufland": 0.76,
+          "Billa": 0.65,
+          "METRO": 0.59
+        },
+        "Плевен": {
+          "Lidl": 0.59,
+          "Kaufland": 0.79,
+          "Billa": 0.65,
+          "METRO": 0.59
+        },
+        "Велико Търново": {
+          "Lidl": 0.59,
+          "Kaufland": 0.76,
+          "Billa": 0.65,
+          "METRO": 0.6
+        },
+        "Благоевград": {
+          "Lidl": 0.59,
+          "Kaufland": 0.79,
+          "Billa": 0.65,
+          "METRO": 0.59
+        },
+        "Добрич": {
+          "Lidl": 0.59,
+          "Kaufland": 0.76,
+          "Billa": 0.69,
+          "METRO": 0.59
+        },
+        "Шумен": {
+          "Lidl": 0.59,
+          "Kaufland": 0.76,
+          "Billa": 0.65,
+          "METRO": 0.59
+        },
+        "Хасково": {
+          "Lidl": 0.59,
+          "Kaufland": 0.79,
+          "Billa": 0.69,
+          "METRO": 0.59
+        }
+      }
+    },
+    {
+      "id": "chicken_fillet",
+      "name": "Пилешко филе охладено (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 6.13,
+        "Kaufland": 5.29,
+        "Billa": 1.68,
+        "METRO": 5.06
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 6.13,
+          "Kaufland": 5.29,
+          "Billa": 1.68,
+          "METRO": 5.06
+        },
+        "София": {
+          "Lidl": 6.13,
+          "Kaufland": 5.69,
+          "Billa": 1.68,
+          "METRO": 5.06
+        },
+        "Пловдив": {
+          "Lidl": 6.13,
+          "Kaufland": 5.69,
+          "Billa": 1.68,
+          "METRO": 5.06
+        },
+        "Варна": {
+          "Lidl": 6.13,
+          "Kaufland": 5.69,
+          "Billa": 1.68,
+          "METRO": 5.06
+        },
+        "Бургас": {
+          "Lidl": 6.13,
+          "Kaufland": 5.69,
+          "Billa": 1.68,
+          "METRO": 6.05
+        },
+        "Стара Загора": {
+          "Lidl": 6.13,
+          "Kaufland": 5.69,
+          "Billa": 1.68,
+          "METRO": 4.99
+        },
+        "Плевен": {
+          "Lidl": 6.13,
+          "Kaufland": 5.69,
+          "Billa": 1.68,
+          "METRO": 4.99
+        },
+        "Велико Търново": {
+          "Lidl": 6.13,
+          "Kaufland": 5.29,
+          "Billa": 1.68,
+          "METRO": 4.99
+        },
+        "Благоевград": {
+          "Lidl": 6.13,
+          "Kaufland": 5.29,
+          "Billa": 1.68,
+          "METRO": 6.05
+        },
+        "Добрич": {
+          "Lidl": 6.13,
+          "Kaufland": 5.69,
+          "Billa": 1.68,
+          "METRO": 5.06
+        },
+        "Шумен": {
+          "Lidl": 6.13,
+          "Kaufland": 5.29,
+          "Billa": 2.39,
+          "METRO": 5.06
+        },
+        "Хасково": {
+          "Lidl": 6.13,
+          "Kaufland": 6.95,
+          "Billa": 1.68,
+          "METRO": 5.06
+        }
+      }
+    },
+    {
+      "id": "pork_neck",
+      "name": "Свински врат без кост (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 3.65,
+        "Kaufland": 4.69,
+        "Billa": 4.69,
+        "METRO": 4.67
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 3.65,
+          "Kaufland": 4.69,
+          "Billa": 4.69,
+          "METRO": 3.67
+        },
+        "София": {
+          "Lidl": 3.65,
+          "Kaufland": 4.69,
+          "Billa": 4.69,
+          "METRO": 4.67
+        },
+        "Пловдив": {
+          "Lidl": 3.65,
+          "Kaufland": 8.18,
+          "Billa": 4.69,
+          "METRO": 4.67
+        },
+        "Варна": {
+          "Lidl": 3.65,
+          "Kaufland": 4.69,
+          "Billa": 4.69,
+          "METRO": 3.59
+        },
+        "Бургас": {
+          "Lidl": 3.65,
+          "Kaufland": 4.69,
+          "Billa": 4.69,
+          "METRO": 4.67
+        },
+        "Стара Загора": {
+          "Lidl": 3.65,
+          "Kaufland": 4.69,
+          "Billa": 8.65,
+          "METRO": 4.67
+        },
+        "Плевен": {
+          "Lidl": 3.65,
+          "Kaufland": 4.69,
+          "Billa": 8.65,
+          "METRO": 4.67
+        },
+        "Велико Търново": {
+          "Lidl": 3.65,
+          "Kaufland": 4.69,
+          "Billa": 4.69,
+          "METRO": 4.67
+        },
+        "Благоевград": {
+          "Lidl": 3.65,
+          "Kaufland": 4.69,
+          "Billa": 8.65,
+          "METRO": 4.67
+        },
+        "Добрич": {
+          "Lidl": 3.65,
+          "Kaufland": 8.18,
+          "Billa": 4.69,
+          "METRO": 4.67
+        },
+        "Шумен": {
+          "Lidl": 3.65,
+          "Kaufland": 8.18,
+          "Billa": 8.65,
+          "METRO": 4.67
+        },
+        "Хасково": {
+          "Lidl": 3.65,
+          "Kaufland": 4.69,
+          "Billa": 4.69,
+          "METRO": 4.67
+        }
+      }
+    },
+    {
+      "id": "minced_meat",
+      "name": "Кайма смес охладена (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 1.53,
+        "Kaufland": 6.13,
+        "Billa": 6.19,
+        "METRO": 1.62
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 6.19,
+          "METRO": 1.62
+        },
+        "София": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 6.19,
+          "METRO": 1.62
+        },
+        "Пловдив": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 6.19,
+          "METRO": 1.62
+        },
+        "Варна": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 6.19,
+          "METRO": 1.62
+        },
+        "Бургас": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 6.19,
+          "METRO": 1.62
+        },
+        "Стара Загора": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 6.19,
+          "METRO": 1.62
+        },
+        "Плевен": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 7.51,
+          "METRO": 1.62
+        },
+        "Велико Търново": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 6.19,
+          "METRO": 1.62
+        },
+        "Благоевград": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 7.51,
+          "METRO": 1.62
+        },
+        "Добрич": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 6.19,
+          "METRO": 1.62
+        },
+        "Шумен": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 7.51,
+          "METRO": 1.62
+        },
+        "Хасково": {
+          "Lidl": 1.53,
+          "Kaufland": 6.13,
+          "Billa": 7.51,
+          "METRO": 1.62
+        }
+      }
+    },
+    {
+      "id": "white_cheese",
+      "name": "Краве сирене саламурено (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 3.49,
+        "Kaufland": 5.11,
+        "Billa": 4.79,
+        "METRO": 4.6
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 3.49,
+          "Kaufland": 5.09,
+          "Billa": 4.79,
+          "METRO": 4.6
+        },
+        "София": {
+          "Lidl": 3.49,
+          "Kaufland": 5.09,
+          "Billa": 4.79,
+          "METRO": 4.87
+        },
+        "Пловдив": {
+          "Lidl": 3.49,
+          "Kaufland": 5.09,
+          "Billa": 4.79,
+          "METRO": 4.6
+        },
+        "Варна": {
+          "Lidl": 3.49,
+          "Kaufland": 5.11,
+          "Billa": 4.59,
+          "METRO": 4.87
+        },
+        "Бургас": {
+          "Lidl": 3.49,
+          "Kaufland": 5.11,
+          "Billa": 4.79,
+          "METRO": 4.6
+        },
+        "Стара Загора": {
+          "Lidl": 3.49,
+          "Kaufland": 5.09,
+          "Billa": 4.59,
+          "METRO": 4.6
+        },
+        "Плевен": {
+          "Lidl": 3.49,
+          "Kaufland": 5.09,
+          "Billa": 4.85,
+          "METRO": 4.6
+        },
+        "Велико Търново": {
+          "Lidl": 3.49,
+          "Kaufland": 5.11,
+          "Billa": 4.85,
+          "METRO": 4.87
+        },
+        "Благоевград": {
+          "Lidl": 3.49,
+          "Kaufland": 5.09,
+          "Billa": 4.95,
+          "METRO": 4.6
+        },
+        "Добрич": {
+          "Lidl": 3.49,
+          "Kaufland": 5.11,
+          "Billa": 4.59,
+          "METRO": 4.6
+        },
+        "Шумен": {
+          "Lidl": 3.49,
+          "Kaufland": 5.11,
+          "Billa": 4.59,
+          "METRO": 4.6
+        },
+        "Хасково": {
+          "Lidl": 3.49,
+          "Kaufland": 5.11,
+          "Billa": 4.79,
+          "METRO": 4.6
+        }
+      }
+    },
+    {
+      "id": "kashkaval",
+      "name": "Кашкавал от краве мляко (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 3.99,
+        "Kaufland": 6.15,
+        "Billa": 5.11,
+        "METRO": 4.99
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 3.99,
+          "Kaufland": 6.15,
+          "Billa": 5.49,
+          "METRO": 4.65
+        },
+        "София": {
+          "Lidl": 3.99,
+          "Kaufland": 6.19,
+          "Billa": 5.11,
+          "METRO": 4.99
+        },
+        "Пловдив": {
+          "Lidl": 3.99,
+          "Kaufland": 6.19,
+          "Billa": 4.99,
+          "METRO": 4.99
+        },
+        "Варна": {
+          "Lidl": 3.99,
+          "Kaufland": 6.19,
+          "Billa": 4.99,
+          "METRO": 4.65
+        },
+        "Бургас": {
+          "Lidl": 3.99,
+          "Kaufland": 6.13,
+          "Billa": 4.99,
+          "METRO": 4.65
+        },
+        "Стара Загора": {
+          "Lidl": 3.99,
+          "Kaufland": 6.15,
+          "Billa": 4.99,
+          "METRO": 4.99
+        },
+        "Плевен": {
+          "Lidl": 3.99,
+          "Kaufland": 6.15,
+          "Billa": 5.49,
+          "METRO": 4.99
+        },
+        "Велико Търново": {
+          "Lidl": 3.99,
+          "Kaufland": 6.43,
+          "Billa": 5.49,
+          "METRO": 4.99
+        },
+        "Благоевград": {
+          "Lidl": 3.99,
+          "Kaufland": 6.15,
+          "Billa": 4.99,
+          "METRO": 4.99
+        },
+        "Добрич": {
+          "Lidl": 3.99,
+          "Kaufland": 6.19,
+          "Billa": 4.99,
+          "METRO": 4.99
+        },
+        "Шумен": {
+          "Lidl": 3.99,
+          "Kaufland": 6.13,
+          "Billa": 4.99,
+          "METRO": 4.99
+        },
+        "Хасково": {
+          "Lidl": 3.99,
+          "Kaufland": 6.15,
+          "Billa": 4.99,
+          "METRO": 4.99
+        }
+      }
+    },
+    {
+      "id": "butter250",
+      "name": "Краве масло 82% (250 г)",
+      "unit": "бр.",
+      "prices": {
+        "Lidl": 1.78,
+        "Kaufland": 2.39,
+        "Billa": 2.19,
+        "METRO": 1.44
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.19,
+          "METRO": 1.44
+        },
+        "София": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.19,
+          "METRO": 1.44
+        },
+        "Пловдив": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.19,
+          "METRO": 1.44
+        },
+        "Варна": {
+          "Lidl": 1.78,
+          "Kaufland": 2.45,
+          "Billa": 2.45,
+          "METRO": 1.85
+        },
+        "Бургас": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.45,
+          "METRO": 1.44
+        },
+        "Стара Загора": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.19,
+          "METRO": 1.44
+        },
+        "Плевен": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.45,
+          "METRO": 1.85
+        },
+        "Велико Търново": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.79,
+          "METRO": 1.44
+        },
+        "Благоевград": {
+          "Lidl": 1.78,
+          "Kaufland": 2.45,
+          "Billa": 2.19,
+          "METRO": 1.44
+        },
+        "Добрич": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.45,
+          "METRO": 1.44
+        },
+        "Шумен": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.45,
+          "METRO": 1.44
+        },
+        "Хасково": {
+          "Lidl": 1.78,
+          "Kaufland": 2.39,
+          "Billa": 2.79,
+          "METRO": 1.44
+        }
+      }
+    },
+    {
+      "id": "bread_white",
+      "name": "Хляб бял нарязан (650 г)",
+      "unit": "бр.",
+      "prices": {
+        "Lidl": 0.76,
+        "Kaufland": 0.81,
+        "Billa": 0.97,
+        "METRO": 0.97
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.85,
+          "Kaufland": 0.76,
+          "Billa": 1.02,
+          "METRO": 0.97
+        },
+        "София": {
+          "Lidl": 0.76,
+          "Kaufland": 0.81,
+          "Billa": 1.38,
+          "METRO": 0.97
+        },
+        "Пловдив": {
+          "Lidl": 0.85,
+          "Kaufland": 0.97,
+          "Billa": 1.02,
+          "METRO": 0.97
+        },
+        "Варна": {
+          "Lidl": 0.85,
+          "Kaufland": 0.81,
+          "Billa": 0.89,
+          "METRO": 0.79
+        },
+        "Бургас": {
+          "Lidl": 0.85,
+          "Kaufland": 0.81,
+          "Billa": 0.89,
+          "METRO": 0.98
+        },
+        "Стара Загора": {
+          "Lidl": 0.85,
+          "Kaufland": 0.81,
+          "Billa": 0.89,
+          "METRO": 0.97
+        },
+        "Плевен": {
+          "Lidl": 0.85,
+          "Kaufland": 0.94,
+          "Billa": 1.02,
+          "METRO": 0.97
+        },
+        "Велико Търново": {
+          "Lidl": 0.85,
+          "Kaufland": 0.81,
+          "Billa": 1.02,
+          "METRO": 0.98
+        },
+        "Благоевград": {
+          "Lidl": 0.85,
+          "Kaufland": 0.81,
+          "Billa": 0.89,
+          "METRO": 0.97
+        },
+        "Добрич": {
+          "Lidl": 0.85,
+          "Kaufland": 0.81,
+          "Billa": 0.89,
+          "METRO": 0.97
+        },
+        "Шумен": {
+          "Lidl": 0.85,
+          "Kaufland": 0.97,
+          "Billa": 0.89,
+          "METRO": 0.97
+        },
+        "Хасково": {
+          "Lidl": 0.85,
+          "Kaufland": 0.97,
+          "Billa": 1.05,
+          "METRO": 0.97
+        }
+      }
+    },
+    {
+      "id": "bread_whole",
+      "name": "Хляб пълнозърнест (500 г)",
+      "unit": "бр.",
+      "prices": {
+        "Lidl": 0.76,
+        "Kaufland": 0.71,
+        "Billa": 1.27,
+        "METRO": 1.02
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "София": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "Пловдив": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "Варна": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "Бургас": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "Стара Загора": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 0.96,
+          "METRO": 1.02
+        },
+        "Плевен": {
+          "Lidl": 0.76,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "Велико Търново": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "Благоевград": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "Добрич": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "Шумен": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        },
+        "Хасково": {
+          "Lidl": 0.76,
+          "Kaufland": 0.71,
+          "Billa": 1.27,
+          "METRO": 1.02
+        }
+      }
+    },
+    {
+      "id": "oil1l",
+      "name": "Слънчогледово олио (1 л)",
+      "unit": "л",
+      "prices": {
+        "Lidl": 1.68,
+        "Kaufland": 1.94,
+        "Billa": 1.68,
+        "METRO": 1.69
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 1.68,
+          "Kaufland": 1.42,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "София": {
+          "Lidl": 1.68,
+          "Kaufland": 1.42,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Пловдив": {
+          "Lidl": 1.68,
+          "Kaufland": 1.94,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Варна": {
+          "Lidl": 1.68,
+          "Kaufland": 1.42,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Бургас": {
+          "Lidl": 1.68,
+          "Kaufland": 1.94,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Стара Загора": {
+          "Lidl": 1.68,
+          "Kaufland": 1.42,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Плевен": {
+          "Lidl": 1.68,
+          "Kaufland": 1.94,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Велико Търново": {
+          "Lidl": 1.68,
+          "Kaufland": 1.94,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Благоевград": {
+          "Lidl": 1.68,
+          "Kaufland": 1.94,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Добрич": {
+          "Lidl": 1.68,
+          "Kaufland": 1.94,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Шумен": {
+          "Lidl": 1.68,
+          "Kaufland": 1.94,
+          "Billa": 1.68,
+          "METRO": 1.69
+        },
+        "Хасково": {
+          "Lidl": 1.68,
+          "Kaufland": 1.94,
+          "Billa": 1.68,
+          "METRO": 1.69
+        }
+      }
+    },
+    {
+      "id": "sugar1kg",
+      "name": "Бяла захар (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 0.6,
+        "Kaufland": 1.02,
+        "Billa": 1.02,
+        "METRO": 7.72
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.6,
+          "Kaufland": 1.02,
+          "Billa": 1.02,
+          "METRO": 7.72
+        },
+        "София": {
+          "Lidl": 0.6,
+          "Kaufland": 1.02,
+          "Billa": 1.02,
+          "METRO": 7.72
+        },
+        "Пловдив": {
+          "Lidl": 0.6,
+          "Kaufland": 1.02,
+          "Billa": 1.02,
+          "METRO": 7.72
+        },
+        "Варна": {
+          "Lidl": 0.6,
+          "Kaufland": 0.95,
+          "Billa": 1.12,
+          "METRO": 7.72
+        },
+        "Бургас": {
+          "Lidl": 0.6,
+          "Kaufland": 1.02,
+          "Billa": 1.02,
+          "METRO": 7.72
+        },
+        "Стара Загора": {
+          "Lidl": 0.6,
+          "Kaufland": 1.02,
+          "Billa": 1.12,
+          "METRO": 7.72
+        },
+        "Плевен": {
+          "Lidl": 0.6,
+          "Kaufland": 1.02,
+          "Billa": 1.02,
+          "METRO": 7.72
+        },
+        "Велико Търново": {
+          "Lidl": 0.6,
+          "Kaufland": 1.02,
+          "Billa": 1.12,
+          "METRO": 0.95
+        },
+        "Благоевград": {
+          "Lidl": 0.6,
+          "Kaufland": 0.95,
+          "Billa": 1.02,
+          "METRO": 7.72
+        },
+        "Добрич": {
+          "Lidl": 0.6,
+          "Kaufland": 1.02,
+          "Billa": 1.12,
+          "METRO": 7.72
+        },
+        "Шумен": {
+          "Lidl": 0.6,
+          "Kaufland": 0.95,
+          "Billa": 1.12,
+          "METRO": 7.72
+        },
+        "Хасково": {
+          "Lidl": 0.6,
+          "Kaufland": 1.02,
+          "Billa": 1.12,
+          "METRO": 7.72
+        }
+      }
+    },
+    {
+      "id": "flour1kg",
+      "name": "Брашно тип 500 (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 0.64,
+        "Kaufland": 1.0,
+        "Billa": 0.85,
+        "METRO": 0.81
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "София": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "Пловдив": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "Варна": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "Бургас": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "Стара Загора": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "Плевен": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "Велико Търново": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "Благоевград": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.86,
+          "METRO": 0.81
+        },
+        "Добрич": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "Шумен": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.85,
+          "METRO": 0.81
+        },
+        "Хасково": {
+          "Lidl": 0.64,
+          "Kaufland": 1.0,
+          "Billa": 0.86,
+          "METRO": 0.81
+        }
+      }
+    },
+    {
+      "id": "rice1kg",
+      "name": "Ориз бисерен (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 1.41,
+        "Kaufland": 1.66,
+        "Billa": 2.38,
+        "METRO": 0.96
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 1.41,
+          "Kaufland": 1.66,
+          "Billa": 2.38,
+          "METRO": 0.96
+        },
+        "София": {
+          "Lidl": 1.41,
+          "Kaufland": 1.66,
+          "Billa": 2.38,
+          "METRO": 0.96
+        },
+        "Пловдив": {
+          "Lidl": 1.41,
+          "Kaufland": 1.66,
+          "Billa": 2.38,
+          "METRO": 0.96
+        },
+        "Варна": {
+          "Lidl": 1.41,
+          "Kaufland": 1.82,
+          "Billa": 2.38,
+          "METRO": 0.96
+        },
+        "Бургас": {
+          "Lidl": 1.41,
+          "Kaufland": 1.66,
+          "Billa": 2.38,
+          "METRO": 0.96
+        },
+        "Стара Загора": {
+          "Lidl": 1.41,
+          "Kaufland": 1.82,
+          "Billa": 2.38,
+          "METRO": 0.96
+        },
+        "Плевен": {
+          "Lidl": 1.41,
+          "Kaufland": 1.82,
+          "Billa": 2.38,
+          "METRO": 0.96
+        },
+        "Велико Търново": {
+          "Lidl": 1.41,
+          "Kaufland": 1.82,
+          "Billa": 1.53,
+          "METRO": 0.96
+        },
+        "Благоевград": {
+          "Lidl": 1.41,
+          "Kaufland": 1.66,
+          "Billa": 1.53,
+          "METRO": 0.96
+        },
+        "Добрич": {
+          "Lidl": 1.41,
+          "Kaufland": 1.66,
+          "Billa": 2.38,
+          "METRO": 0.96
+        },
+        "Шумен": {
+          "Lidl": 1.41,
+          "Kaufland": 1.66,
+          "Billa": 1.53,
+          "METRO": 0.96
+        },
+        "Хасково": {
+          "Lidl": 1.41,
+          "Kaufland": 1.82,
+          "Billa": 2.38,
+          "METRO": 0.96
+        }
+      }
+    },
+    {
+      "id": "beans1kg",
+      "name": "Бял боб (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 1.02,
+        "Kaufland": 0.89,
+        "Billa": 1.27,
+        "METRO": 1.16
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "София": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Пловдив": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Варна": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Бургас": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Стара Загора": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Плевен": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Велико Търново": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Благоевград": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Добрич": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Шумен": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        },
+        "Хасково": {
+          "Lidl": 1.02,
+          "Kaufland": 0.89,
+          "Billa": 1.27,
+          "METRO": 1.16
+        }
+      }
+    },
+    {
+      "id": "lentils1kg",
+      "name": "Леща кафява (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 1.89,
+        "Kaufland": 3.32,
+        "Billa": 3.37,
+        "METRO": 1.76
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.45,
+          "METRO": 1.76
+        },
+        "София": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Пловдив": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Варна": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Бургас": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Стара Загора": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Плевен": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Велико Търново": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Благоевград": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Добрич": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Шумен": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        },
+        "Хасково": {
+          "Lidl": 1.89,
+          "Kaufland": 3.32,
+          "Billa": 3.37,
+          "METRO": 1.76
+        }
+      }
+    },
+    {
+      "id": "spaghetti500",
+      "name": "Спагети (500 г)",
+      "unit": "бр.",
+      "prices": {
+        "Lidl": 0.99,
+        "Kaufland": 1.41,
+        "Billa": 1.27,
+        "METRO": 0.99
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.99,
+          "Kaufland": 1.41,
+          "Billa": 1.27,
+          "METRO": 0.99
+        },
+        "София": {
+          "Lidl": 0.99,
+          "Kaufland": 1.41,
+          "Billa": 1.27,
+          "METRO": 0.99
+        },
+        "Пловдив": {
+          "Lidl": 0.99,
+          "Kaufland": 1.41,
+          "Billa": 1.27,
+          "METRO": 0.99
+        },
+        "Варна": {
+          "Lidl": 0.99,
+          "Kaufland": 1.41,
+          "Billa": 1.27,
+          "METRO": 0.99
+        },
+        "Бургас": {
+          "Lidl": 0.99,
+          "Kaufland": 1.41,
+          "Billa": 1.01,
+          "METRO": 0.99
+        },
+        "Стара Загора": {
+          "Lidl": 0.99,
+          "Kaufland": 1.68,
+          "Billa": 1.01,
+          "METRO": 0.99
+        },
+        "Плевен": {
+          "Lidl": 0.99,
+          "Kaufland": 1.41,
+          "Billa": 1.27,
+          "METRO": 0.99
+        },
+        "Велико Търново": {
+          "Lidl": 0.99,
+          "Kaufland": 1.41,
+          "Billa": 1.27,
+          "METRO": 0.99
+        },
+        "Благоевград": {
+          "Lidl": 0.99,
+          "Kaufland": 1.68,
+          "Billa": 1.27,
+          "METRO": 0.99
+        },
+        "Добрич": {
+          "Lidl": 0.99,
+          "Kaufland": 1.41,
+          "Billa": 1.27,
+          "METRO": 0.99
+        },
+        "Шумен": {
+          "Lidl": 0.99,
+          "Kaufland": 1.68,
+          "Billa": 1.27,
+          "METRO": 0.99
+        },
+        "Хасково": {
+          "Lidl": 0.99,
+          "Kaufland": 1.68,
+          "Billa": 1.27,
+          "METRO": 0.99
+        }
+      }
+    },
+    {
+      "id": "potatoes",
+      "name": "Картофи (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 0.79,
+        "Kaufland": 0.79,
+        "Billa": 0.89,
+        "METRO": 1.37
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 2.99
+        },
+        "София": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 2.99
+        },
+        "Пловдив": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 1.37
+        },
+        "Варна": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 0.98
+        },
+        "Бургас": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 3.17
+        },
+        "Стара Загора": {
+          "Lidl": 0.79,
+          "Kaufland": 1.25,
+          "Billa": 0.89,
+          "METRO": 1.99
+        },
+        "Плевен": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 1.37
+        },
+        "Велико Търново": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 2.0
+        },
+        "Благоевград": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 2.99
+        },
+        "Добрич": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 1.37
+        },
+        "Шумен": {
+          "Lidl": 0.79,
+          "Kaufland": 0.79,
+          "Billa": 0.89,
+          "METRO": 1.37
+        },
+        "Хасково": {
+          "Lidl": 0.79,
+          "Kaufland": 1.29,
+          "Billa": 0.89,
+          "METRO": 1.37
+        }
+      }
+    },
+    {
+      "id": "tomatoes",
+      "name": "Домати червени (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 0.97,
+        "Kaufland": 1.02,
+        "Billa": 1.22,
+        "METRO": 0.85
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.27,
+          "METRO": 0.85
+        },
+        "София": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.22,
+          "METRO": 0.85
+        },
+        "Пловдив": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.17,
+          "METRO": 0.85
+        },
+        "Варна": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.17,
+          "METRO": 0.85
+        },
+        "Бургас": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.17,
+          "METRO": 0.85
+        },
+        "Стара Загора": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.17,
+          "METRO": 0.85
+        },
+        "Плевен": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.17,
+          "METRO": 0.85
+        },
+        "Велико Търново": {
+          "Lidl": 0.97,
+          "Kaufland": 0.99,
+          "Billa": 1.22,
+          "METRO": 0.85
+        },
+        "Благоевград": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.17,
+          "METRO": 0.85
+        },
+        "Добрич": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.22,
+          "METRO": 0.85
+        },
+        "Шумен": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.22,
+          "METRO": 0.85
+        },
+        "Хасково": {
+          "Lidl": 0.97,
+          "Kaufland": 1.02,
+          "Billa": 1.17,
+          "METRO": 0.85
+        }
+      }
+    },
+    {
+      "id": "cucumbers",
+      "name": "Краставици дългоплодни (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 2.19,
+        "Kaufland": 1.79,
+        "Billa": 1.75,
+        "METRO": 2.86
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "София": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Пловдив": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Варна": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Бургас": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Стара Загора": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Плевен": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Велико Търново": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Благоевград": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Добрич": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Шумен": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        },
+        "Хасково": {
+          "Lidl": 2.19,
+          "Kaufland": 1.79,
+          "Billa": 1.75,
+          "METRO": 2.86
+        }
+      }
+    },
+    {
+      "id": "onion",
+      "name": "Кромид лук (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 0.65,
+        "Kaufland": 0.62,
+        "Billa": 0.69,
+        "METRO": 1.62
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        },
+        "София": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        },
+        "Пловдив": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        },
+        "Варна": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        },
+        "Бургас": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        },
+        "Стара Загора": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.99
+        },
+        "Плевен": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        },
+        "Велико Търново": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        },
+        "Благоевград": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.99
+        },
+        "Добрич": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        },
+        "Шумен": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        },
+        "Хасково": {
+          "Lidl": 0.65,
+          "Kaufland": 0.62,
+          "Billa": 0.69,
+          "METRO": 1.62
+        }
+      }
+    },
+    {
+      "id": "bananas",
+      "name": "Банани (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 1.99,
+        "Kaufland": 1.3,
+        "Billa": 1.38,
+        "METRO": 0.98
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "София": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "Пловдив": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "Варна": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "Бургас": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "Стара Загора": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "Плевен": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.89
+        },
+        "Велико Търново": {
+          "Lidl": 1.99,
+          "Kaufland": 1.32,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "Благоевград": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "Добрич": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "Шумен": {
+          "Lidl": 1.99,
+          "Kaufland": 1.3,
+          "Billa": 1.38,
+          "METRO": 0.98
+        },
+        "Хасково": {
+          "Lidl": 1.99,
+          "Kaufland": 1.32,
+          "Billa": 1.38,
+          "METRO": 0.98
+        }
+      }
+    },
+    {
+      "id": "apples",
+      "name": "Ябълки червени (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 1.59,
+        "Kaufland": 1.12,
+        "Billa": 1.15,
+        "METRO": 0.98
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 1.53,
+          "Kaufland": 1.12,
+          "Billa": 1.18,
+          "METRO": 0.98
+        },
+        "София": {
+          "Lidl": 1.59,
+          "Kaufland": 1.12,
+          "Billa": 1.15,
+          "METRO": 0.98
+        },
+        "Пловдив": {
+          "Lidl": 1.59,
+          "Kaufland": 1.12,
+          "Billa": 1.15,
+          "METRO": 0.84
+        },
+        "Варна": {
+          "Lidl": 1.53,
+          "Kaufland": 1.12,
+          "Billa": 1.15,
+          "METRO": 0.98
+        },
+        "Бургас": {
+          "Lidl": 1.53,
+          "Kaufland": 1.12,
+          "Billa": 0.99,
+          "METRO": 0.98
+        },
+        "Стара Загора": {
+          "Lidl": 1.53,
+          "Kaufland": 1.12,
+          "Billa": 0.99,
+          "METRO": 0.98
+        },
+        "Плевен": {
+          "Lidl": 1.59,
+          "Kaufland": 1.12,
+          "Billa": 0.99,
+          "METRO": 0.98
+        },
+        "Велико Търново": {
+          "Lidl": 1.53,
+          "Kaufland": 1.12,
+          "Billa": 1.15,
+          "METRO": 0.98
+        },
+        "Благоевград": {
+          "Lidl": 1.59,
+          "Kaufland": 1.12,
+          "Billa": 1.15,
+          "METRO": 0.98
+        },
+        "Добрич": {
+          "Lidl": 1.53,
+          "Kaufland": 1.12,
+          "Billa": 1.15,
+          "METRO": 0.98
+        },
+        "Шумен": {
+          "Lidl": 1.53,
+          "Kaufland": 1.12,
+          "Billa": 1.15,
+          "METRO": 0.98
+        },
+        "Хасково": {
+          "Lidl": 1.53,
+          "Kaufland": 1.12,
+          "Billa": 0.99,
+          "METRO": 0.98
+        }
+      }
+    },
+    {
+      "id": "lemons",
+      "name": "Лимони (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 0.89,
+        "Kaufland": 1.99,
+        "Billa": 1.49,
+        "METRO": 1.38
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "София": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Пловдив": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Варна": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Бургас": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Стара Загора": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Плевен": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Велико Търново": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Благоевград": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Добрич": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Шумен": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        },
+        "Хасково": {
+          "Lidl": 0.89,
+          "Kaufland": 1.99,
+          "Billa": 1.49,
+          "METRO": 1.38
+        }
+      }
+    },
+    {
+      "id": "coffee_beans",
+      "name": "Кафе на зърна (1 кг)",
+      "unit": "кг",
+      "prices": {
+        "Lidl": 14.79,
+        "Kaufland": 14.82,
+        "Billa": 17.89,
+        "METRO": 10.73
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 17.89,
+          "METRO": 10.73
+        },
+        "София": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 17.89,
+          "METRO": 10.73
+        },
+        "Пловдив": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 17.89,
+          "METRO": 10.73
+        },
+        "Варна": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 18.24,
+          "METRO": 10.73
+        },
+        "Бургас": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 18.24,
+          "METRO": 10.73
+        },
+        "Стара Загора": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 17.89,
+          "METRO": 10.73
+        },
+        "Плевен": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 17.89,
+          "METRO": 10.73
+        },
+        "Велико Търново": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 18.24,
+          "METRO": 10.73
+        },
+        "Благоевград": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 17.89,
+          "METRO": 10.73
+        },
+        "Добрич": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 17.89,
+          "METRO": 10.73
+        },
+        "Шумен": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 18.24,
+          "METRO": 10.73
+        },
+        "Хасково": {
+          "Lidl": 14.79,
+          "Kaufland": 14.82,
+          "Billa": 17.89,
+          "METRO": 10.73
+        }
+      }
+    },
+    {
+      "id": "coffee_ground",
+      "name": "Мляно кафе (250 г)",
+      "unit": "бр.",
+      "prices": {
+        "Lidl": 3.83,
+        "Kaufland": 3.99,
+        "Billa": 5.11,
+        "METRO": 8.01
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 5.11,
+          "METRO": 8.01
+        },
+        "София": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 5.11,
+          "METRO": 8.01
+        },
+        "Пловдив": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 5.11,
+          "METRO": 8.01
+        },
+        "Варна": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 5.11,
+          "METRO": 8.01
+        },
+        "Бургас": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 4.94,
+          "METRO": 8.01
+        },
+        "Стара Загора": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 4.94,
+          "METRO": 8.01
+        },
+        "Плевен": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 5.11,
+          "METRO": 8.01
+        },
+        "Велико Търново": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 4.94,
+          "METRO": 8.01
+        },
+        "Благоевград": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 5.11,
+          "METRO": 8.01
+        },
+        "Добрич": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 5.11,
+          "METRO": 8.01
+        },
+        "Шумен": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 5.11,
+          "METRO": 8.01
+        },
+        "Хасково": {
+          "Lidl": 3.83,
+          "Kaufland": 3.99,
+          "Billa": 5.11,
+          "METRO": 8.01
+        }
+      }
+    },
+    {
+      "id": "water15",
+      "name": "Минерална вода (1.5 л)",
+      "unit": "бр.",
+      "prices": {
+        "Lidl": 0.35,
+        "Kaufland": 0.59,
+        "Billa": 0.59,
+        "METRO": 0.37
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "София": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Пловдив": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Варна": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Бургас": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Стара Загора": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Плевен": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Велико Търново": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Благоевград": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Добрич": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Шумен": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        },
+        "Хасково": {
+          "Lidl": 0.35,
+          "Kaufland": 0.59,
+          "Billa": 0.59,
+          "METRO": 0.37
+        }
+      }
+    },
+    {
+      "id": "toilet_paper",
+      "name": "Тоалетна хартия 3 пласта (8 ролки)",
+      "unit": "опак.",
+      "prices": {
+        "Lidl": 2.45,
+        "Kaufland": 2.48,
+        "Billa": 2.79,
+        "METRO": 2.99
+      },
+      "city_prices": {
+        "Русе": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "София": {
+          "Lidl": 2.45,
+          "Kaufland": 2.48,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Пловдив": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Варна": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Бургас": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Стара Загора": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Плевен": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Велико Търново": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Благоевград": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Добрич": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Шумен": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        },
+        "Хасково": {
+          "Lidl": 2.45,
+          "Kaufland": 3.1,
+          "Billa": 2.79,
+          "METRO": 2.99
+        }
+      }
+    },
+    {
+      "id": "detergent",
+      "name": "Капсули за пране (30 бр.)",
+      "unit": "опак.",
+      "prices": {
+        "Lidl": 7.99,
+        "Kaufland": 7.79,
+        "Billa": 8.49,
+        "METRO": 7.49
+      },
+      "city_prices": {}
+    }
   ]
 }
