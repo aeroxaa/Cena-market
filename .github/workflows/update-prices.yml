@@ -29,6 +29,14 @@ jobs:
               "83510": "Шумен", "77195": "Хасково",
           }
 
+          CITY_LATIN = {
+              "ruse": "Русе", "rousse": "Русе", "sofia": "София", "plovdiv": "Пловдив",
+              "varna": "Варна", "burgas": "Бургас", "stara zagora": "Стара Загора",
+              "pleven": "Плевен", "veliko tarnovo": "Велико Търново",
+              "blagoevgrad": "Благоевград", "dobrich": "Добрич",
+              "shumen": "Шумен", "haskovo": "Хасково",
+          }
+
           CITY_SLUGS = {
               "Русе": "ruse", "София": "sofia", "Пловдив": "plovdiv", "Варна": "varna",
               "Бургас": "burgas", "Стара Загора": "stara_zagora", "Плевен": "pleven",
@@ -40,16 +48,19 @@ jobs:
               "bulgarche": "булгарче", "vereya": "верея", "olympus": "олимпус",
               "madzharov": "маджаров", "rodopeya": "родопея", "pilos": "пилос",
               "pikok": "пикок", "dulano": "дулано", "milbona": "милбона",
-              "danone": "данон", "activia": "активия", "biser": "бисер",
-              "kaliakra": "калиакра", "lavazza": "лаваца", "jacobs": "якобс",
-              "devin": "девин", "bankya": "банкя", "pirinsko": "пиринско",
-              "kamenitza": "каменица", "zagorka": "загорка", "ariana": "ариана",
-              "coca-cola": "кока кола", "coca cola": "кока кола", "fanta": "фанта",
-              "milka": "милка", "savex": "савекс", "ariel": "ариел",
-              "persil": "персил", "lenor": "ленор", "zewa": "зева", "emeka": "емека"
+              "sondey": "сондей", "alesto": "алесто", "freeway": "фрийуей",
+              "solevita": "солевита", "danone": "данон", "activia": "активия",
+              "biser": "бисер", "kaliakra": "калиакра", "lavazza": "лаваца",
+              "jacobs": "якобс", "devin": "девин", "bankya": "банкя",
+              "pirinsko": "пиринско", "kamenitza": "каменица", "zagorka": "загорка",
+              "ariana": "ариана", "coca-cola": "кока кола", "coca cola": "кока кола",
+              "fanta": "фанта", "milka": "милка", "savex": "савекс",
+              "ariel": "ариел", "persil": "персил", "lenor": "ленор",
+              "zewa": "зева", "emeka": "емека"
           }
 
           STOP_WORDS = {"масленост", "масленос", "охладено", "охладен", "опаковка", "размер", "клас", "тип", "бр"}
+          HAS_LETTERS = re.compile(r"[а-яА-Яa-zA-Z]{2,}")
 
           def detect_chain(fn):
               low = fn.lower()
@@ -73,6 +84,9 @@ jobs:
                   for city in CITY_SLUGS:
                       if city.lower() in low:
                           return city
+                  for lat, city in CITY_LATIN.items():
+                      if lat in low:
+                          return city
               return None
 
           def parse_price(v):
@@ -80,7 +94,7 @@ jobs:
               s = re.sub(r"[^\d.]", "", str(v).replace(",", ".").strip())
               try:
                   p = float(s)
-                  return round(p, 2) if 0.10 <= p <= 300.0 else None
+                  return round(p, 2) if 0.01 <= p <= 500.0 else None
               except ValueError:
                   return None
 
@@ -88,6 +102,11 @@ jobs:
               s = name.lower().replace(",", ".")
               for lat, cyr in BRAND_MAP.items():
                   s = s.replace(lat, cyr)
+              s = re.sub(r"\bпр\.?\s*", "прясно ", s)
+              s = re.sub(r"\bкис\.?\s*", "кисело ", s)
+              s = re.sub(r"\bпил\.?\s*", "пилешко ", s)
+              s = re.sub(r"\bсв\.?\s*", "свинско ", s)
+              s = re.sub(r"\bкр\.?\s*", "краве ", s)
               s = re.sub(r"(\d+(?:\.\d+)?)\s*(л|l)\b", r"\1л", s)
               s = re.sub(r"(\d+(?:\.\d+)?)\s*(г|гр|g)\b", r"\1г", s)
               s = re.sub(r"(\d+(?:\.\d+)?)\s*(кг|kg)\b", r"\1кг", s)
@@ -98,7 +117,7 @@ jobs:
               clean = sorted(set(t for t in tokens if len(t) > 1 and t not in STOP_WORDS))
               return "|".join(clean[:6]) if clean else s[:40]
 
-          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/3.1)"}
+          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/4.0)"}
           today = datetime.date.today()
           urls = [(today - datetime.timedelta(days=d)).strftime("https://kolkostruva.bg/opendata_files/%Y-%m-%d.zip") for d in range(0, 5)]
 
@@ -123,8 +142,8 @@ jobs:
           if not zip_bytes:
               raise SystemExit(0)
 
-          city_grouped = {c: {} for c in CITY_SLUGS}
           city_store_raw = {c: {"Lidl": {}, "Kaufland": {}, "Billa": {}, "METRO": {}} for c in CITY_SLUGS}
+          national_raw = {"Lidl": {}, "Kaufland": {}, "Billa": {}, "METRO": {}}
 
           with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
               for fn in zf.namelist():
@@ -144,70 +163,12 @@ jobs:
                   hdr = next(reader, None)
                   if not hdr: continue
 
-                  city_idx, name_idx, price_idxs = 0, 2, []
+                  city_idx, store_idx, name_idx, price_idxs = 0, 1, 2, []
                   for idx, col in enumerate(hdr):
                       cl = col.lower()
                       if any(k in cl for k in ("населено", "екатте", "ekatte")):
                           city_idx = idx
-                      elif "наименование" in cl and not any(k in cl for k in ("код", "номер", "категория", "обект")):
-                          name_idx = idx
-                      elif "цена" in cl:
-                          price_idxs.append(idx)
-                  if not price_idxs:
-                      price_idxs = [4, 5, 6]
-
-                  for row in reader:
-                      if len(row) <= name_idx: continue
-                      city = detect_city_row(row, city_idx)
-                      if not city: continue
-                      prod_name = re.sub(r"\s+", " ", row[name_idx].strip())
-                      if len(prod_name) < 2 or prod_name.isdigit(): continue
-
-                      valid_prices = [parse_price(row[i]) for i in price_idxs if i < len(row)]
-                      valid_prices = [p for p in valid_prices if p is not None]
-                      if not valid_prices: continue
-                      price = min(valid_prices)
-
-                      prev_raw = city_store_raw[city][chain].get(prod_name)
-                      if prev_raw is None or price < prev_raw:
-                          city_store_raw[city][chain][prod_name] = price
-
-                      key = make_key(prod_name)
-                      bucket = city_grouped[city].setdefault(key, {})
-                      prev = bucket.get(chain)
-                      if prev is None or price < prev[0]:
-                          bucket[chain] = (price, prod_name)
-
-          now_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
-
-          for city, slug in CITY_SLUGS.items():
-              items = []
-              sorted_buckets = sorted(city_grouped[city].items(), key=lambda kv: (-len(kv[1]), list(kv[1].values())[0][1]))
-              for idx, (key, chains_map) in enumerate(sorted_buckets):
-                  display_name = min(chains_map.values(), key=lambda x: len(x[1]))[1]
-                  prices = {ch: val[0] for ch, val in chains_map.items()}
-                  names = {ch: val[1] for ch, val in chains_map.items()}
-                  items.append({"id": f"{slug}_{idx}", "name": display_name, "prices": prices, "names": names})
-
-              catalog = {}
-              for ch in ["Lidl", "Kaufland", "Billa", "METRO"]:
-                  sorted_ch = sorted(city_store_raw[city][ch].items(), key=lambda x: x[0])
-                  catalog[ch] = [[nm, pr] for nm, pr in sorted_ch]
-
-              out = {"updated_at": now_str, "city": city, "items": items, "catalog": catalog}
-              with open(f"prices_{slug}.json", "w", encoding="utf-8") as f:
-                  json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-
-          print("Готово! Записани са имената и цените за всички градове.")
-          PY
-
-      - name: Запазване на каталозите
-        run: |
-          git config user.name "CenaMarket Bot"
-          git config user.email "bot@cenamarket.local"
-          git add prices_*.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: поправка на имената на продуктите [skip ci]"
-            git push
-          fi
-          
+                      elif "обект" in cl:
+                          store_idx = idx
+                      elif "наименование" in cl and not any(k in cl for k in ("код", "
+                      
