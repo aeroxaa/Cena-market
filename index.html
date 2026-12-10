@@ -55,14 +55,24 @@
     select.city-select option { color: #111827; background: #fff; }
     .meta-bar {
       font-size: 11px;
-      opacity: 0.9;
-      margin-top: 6px;
+      opacity: 0.95;
+      margin-top: 8px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .refresh-btn {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
     }
     .container { max-width: 600px; margin: 0 auto; padding: 12px; }
 
-    /* Резултати по магазини */
     .stores-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -110,9 +120,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
-    /* Търсене и добавяне */
     .search-box {
       background: var(--card);
       border-radius: 14px;
@@ -154,7 +164,7 @@
 
     .suggestions {
       margin-top: 8px;
-      max-height: 230px;
+      max-height: 240px;
       overflow-y: auto;
       border-top: 1px solid var(--border);
     }
@@ -169,7 +179,6 @@
     .sugg-title { font-size: 14px; font-weight: 600; }
     .sugg-prices { font-size: 11px; color: var(--muted); }
 
-    /* Списък за пазаруване */
     .list-header {
       display: flex;
       justify-content: space-between;
@@ -222,7 +231,6 @@
     .mini-cell { background: #f9fafb; border-radius: 6px; padding: 4px 2px; }
     .mini-cell.best { background: #d1fae5; color: #065f46; font-weight: 700; }
 
-    /* Модал за ръчен продукт */
     .modal {
       display: none;
       position: fixed;
@@ -254,26 +262,23 @@
     <select id="citySelect" class="city-select" onchange="changeCity()"></select>
   </div>
   <div class="meta-bar">
-    <span id="updateInfo">Зареждане на цени...</span>
-    <span>1 € = 1.95583 лв.</span>
+    <span id="updateInfo">Зареждане...</span>
+    <button class="refresh-btn" onclick="loadRemotePrices(true)">🔄 Обнови</button>
   </div>
 </header>
 
 <div class="container">
-  <!-- Обща сметка по магазини -->
   <div id="storesGrid" class="stores-grid"></div>
   <div id="splitTip" class="split-tip" style="display:none;"></div>
 
-  <!-- Търсене и добавяне -->
   <div class="search-box">
     <div class="search-row">
-      <input type="text" id="searchInput" placeholder="Търси продукт (напр. яйца, мляко, пилешко)..." oninput="renderSuggestions()" />
+      <input type="text" id="searchInput" placeholder="Търси продукт (яйца, мляко, пилешко, банани)..." oninput="renderSuggestions()" />
       <button class="btn btn-outline" onclick="openCustomModal()">+ Нов</button>
     </div>
     <div id="suggestions" class="suggestions"></div>
   </div>
 
-  <!-- Списък за пазаруване -->
   <div class="list-header">
     <h2>Твоят списък (<span id="itemCount">0</span>)</h2>
     <div class="list-actions">
@@ -284,11 +289,10 @@
   <div id="cartList"></div>
 </div>
 
-<!-- Модал за добавяне на собствен продукт -->
 <div id="customModal" class="modal">
   <div class="modal-box">
     <h3 style="margin:0 0 10px;">Добави продукт ръчно (€)</h3>
-    <input type="text" id="cName" placeholder="Име на продукта (напр. Кашкавал Маджаров 400г)" />
+    <input type="text" id="cName" placeholder="Име на продукта" />
     <div class="modal-grid">
       <div><label>Lidl (€)</label><input type="number" step="0.01" id="cLidl" placeholder="0.00" /></div>
       <div><label>Kaufland (€)</label><input type="number" step="0.01" id="cKaufland" placeholder="0.00" /></div>
@@ -305,33 +309,65 @@
 <script>
   const BGN_RATE = 1.95583;
   const STORES = ["Lidl", "Kaufland", "Billa", "METRO"];
-  let db = { updated_at: "", cities: ["Русе"], items: [] };
+  const REMOTE_PRICES_URL = "https://raw.githubusercontent.com/aeroxaa/Cena-market/main/prices.json";
+
+  const FALLBACK_DB = {
+    updated_at: "10.12.2026 (базова)",
+    cities: ["Русе", "София", "Пловдив", "Варна", "Бургас", "Стара Загора", "Плевен", "Велико Търново", "Благоевград", "Добрич", "Шумен", "Хасково"],
+    items: [
+      { id: "eggs10", name: "Яйца размер M (10 бр.)", prices: { Lidl: 2.19, Kaufland: 2.15, Billa: 2.35, METRO: 2.09 }, city_prices: {} },
+      { id: "milk3", name: "Прясно мляко 3% (1 л)", prices: { Lidl: 1.39, Kaufland: 1.35, Billa: 1.49, METRO: 1.32 }, city_prices: {} },
+      { id: "yogurt36", name: "Кисело мляко 3.6% (400 г)", prices: { Lidl: 0.79, Kaufland: 0.75, Billa: 0.85, METRO: 0.74 }, city_prices: {} },
+      { id: "chicken_fillet", name: "Пилешко филе охладено (1 кг)", prices: { Lidl: 6.49, Kaufland: 6.29, Billa: 6.89, METRO: 6.19 }, city_prices: {} },
+      { id: "pork_neck", name: "Свински врат без кост (1 кг)", prices: { Lidl: 5.89, Kaufland: 5.69, Billa: 6.19, METRO: 5.59 }, city_prices: {} },
+      { id: "minced_meat", name: "Кайма смес охладена (1 кг)", prices: { Lidl: 4.99, Kaufland: 4.89, Billa: 5.29, METRO: 4.79 }, city_prices: {} },
+      { id: "white_cheese", name: "Краве сирене саламурено (1 кг)", prices: { Lidl: 7.49, Kaufland: 7.29, Billa: 7.89, METRO: 7.15 }, city_prices: {} },
+      { id: "kashkaval", name: "Кашкавал от краве мляко (1 кг)", prices: { Lidl: 9.99, Kaufland: 9.79, Billa: 10.49, METRO: 9.59 }, city_prices: {} },
+      { id: "butter250", name: "Краве масло 82% (250 г)", prices: { Lidl: 2.69, Kaufland: 2.59, Billa: 2.89, METRO: 2.55 }, city_prices: {} },
+      { id: "bread_white", name: "Хляб бял нарязан (650 г)", prices: { Lidl: 0.89, Kaufland: 0.85, Billa: 0.95, METRO: 0.84 }, city_prices: {} },
+      { id: "bread_whole", name: "Хляб пълнозърнест (500 г)", prices: { Lidl: 1.09, Kaufland: 1.05, Billa: 1.15, METRO: 1.02 }, city_prices: {} },
+      { id: "oil1l", name: "Слънчогледово олио (1 л)", prices: { Lidl: 1.59, Kaufland: 1.55, Billa: 1.69, METRO: 1.49 }, city_prices: {} },
+      { id: "sugar1kg", name: "Бяла захар (1 кг)", prices: { Lidl: 0.99, Kaufland: 0.95, Billa: 1.09, METRO: 0.92 }, city_prices: {} },
+      { id: "flour1kg", name: "Брашно тип 500 (1 кг)", prices: { Lidl: 0.79, Kaufland: 0.75, Billa: 0.85, METRO: 0.72 }, city_prices: {} },
+      { id: "rice1kg", name: "Ориз бисерен (1 кг)", prices: { Lidl: 1.69, Kaufland: 1.65, Billa: 1.79, METRO: 1.59 }, city_prices: {} },
+      { id: "potatoes", name: "Картофи (1 кг)", prices: { Lidl: 0.69, Kaufland: 0.65, Billa: 0.79, METRO: 0.62 }, city_prices: {} },
+      { id: "tomatoes", name: "Домати червени (1 кг)", prices: { Lidl: 2.29, Kaufland: 2.19, Billa: 2.49, METRO: 2.15 }, city_prices: {} },
+      { id: "cucumbers", name: "Краставици дългоплодни (1 кг)", prices: { Lidl: 1.99, Kaufland: 1.89, Billa: 2.19, METRO: 1.85 }, city_prices: {} },
+      { id: "bananas", name: "Банани (1 кг)", prices: { Lidl: 1.49, Kaufland: 1.45, Billa: 1.59, METRO: 1.42 }, city_prices: {} },
+      { id: "apples", name: "Ябълки червени (1 кг)", prices: { Lidl: 1.19, Kaufland: 1.15, Billa: 1.29, METRO: 1.09 }, city_prices: {} },
+      { id: "coffee_beans", name: "Кафе на зърна (1 кг)", prices: { Lidl: 12.99, Kaufland: 12.49, Billa: 13.99, METRO: 11.99 }, city_prices: {} },
+      { id: "water15", name: "Минерална вода (1.5 л)", prices: { Lidl: 0.45, Kaufland: 0.42, Billa: 0.49, METRO: 0.39 }, city_prices: {} }
+    ]
+  };
+
+  let db = JSON.parse(localStorage.getItem("cm_db_cache") || "null") || FALLBACK_DB;
   let selectedCity = localStorage.getItem("cm_city") || "Русе";
   let cart = JSON.parse(localStorage.getItem("cm_cart") || "[]");
   let customItems = JSON.parse(localStorage.getItem("cm_custom") || "[]");
 
-  async function init() {
-    try {
-      const res = await fetch("prices.json?t=" + Date.now());
-      if (res.ok) {
-        db = await res.json();
-        localStorage.setItem("cm_db_cache", JSON.stringify(db));
-      } else {
-        throw new Error("Offline");
-      }
-    } catch (e) {
-      const cached = localStorage.getItem("cm_db_cache");
-      if (cached) db = JSON.parse(cached);
-    }
-
+  function setupUI() {
     const citySel = document.getElementById("citySelect");
-    const cities = db.cities && db.cities.length ? db.cities : ["Русе", "София", "Пловдив", "Варна"];
+    const cities = db.cities && db.cities.length ? db.cities : FALLBACK_DB.cities;
     if (!cities.includes(selectedCity)) selectedCity = cities[0];
     citySel.innerHTML = cities.map(c => `<option value="${c}" ${c === selectedCity ? "selected" : ""}>📍 ${c}</option>`).join("");
-
     document.getElementById("updateInfo").textContent = "Обновено: " + (db.updated_at || "днес");
     renderSuggestions();
     renderAll();
+  }
+
+  async function loadRemotePrices(manual = false) {
+    if (manual) document.getElementById("updateInfo").textContent = "Обновяване...";
+    try {
+      const res = await fetch(REMOTE_PRICES_URL + "?t=" + Date.now(), { cache: "no-store" });
+      if (res.ok) {
+        const remoteDb = await res.json();
+        if (remoteDb && Array.isArray(remoteDb.items) && remoteDb.items.length > 0) {
+          db = remoteDb;
+          localStorage.setItem("cm_db_cache", JSON.stringify(db));
+        }
+      }
+    } catch (e) {}
+    setupUI();
   }
 
   function changeCity() {
@@ -358,7 +394,7 @@
     const all = getAllItems();
     const filtered = q
       ? all.filter(it => it.name.toLowerCase().includes(q))
-      : all.slice(0, 6);
+      : all.slice(0, 8);
 
     if (!filtered.length) {
       box.innerHTML = `<div style="padding:10px 4px; font-size:13px; color:#6b7280;">Няма намерен продукт. Натисни <b>+ Нов</b>, за да го добавиш.</div>`;
@@ -467,9 +503,8 @@
       `;
     }).join("");
 
-    document.getElementById("cartList").innerHTML = cartHtml || `<div class="empty-msg">Списъкът ти е празен.<br>Избери продукти от търсачката горе, за да сравниш магазините.</div>`;
+    document.getElementById("cartList").innerHTML = cartHtml || `<div class="empty-msg">Списъкът ти е празен.<br>Избери продукти от списъка горе, за да сравниш магазините.</div>`;
 
-    // Намиране на победителя (сред магазините с най-много покрити артикули)
     const maxCoverage = Math.max(...STORES.map(s => foundCounts[s]));
     let winnerStore = null;
     let minTotal = Infinity;
@@ -498,67 +533,4 @@
           <div class="store-bgn">≈ ${bgn} лв.</div>
           <div class="store-sub">
             ${cart.length === 0 ? "Добави продукти" : (isWin && diff > 0 ? `Спестяваш ${diff} €` : `${foundCounts[s]}/${cart.length} продукта`)}
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    const tipEl = document.getElementById("splitTip");
-    if (cart.length > 0 && winnerStore && (minTotal - splitBestTotal) >= 0.20) {
-      tipEl.style.display = "flex";
-      tipEl.innerHTML = `<span>💡 Ако вземеш всеки продукт от най-евтиния магазин:</span><b>${splitBestTotal.toFixed(2)} €</b>`;
-    } else {
-      tipEl.style.display = "none";
-    }
-  }
-
-  function openCustomModal() {
-    document.getElementById("cName").value = document.getElementById("searchInput").value;
-    document.getElementById("customModal").classList.add("open");
-  }
-  function closeCustomModal() {
-    document.getElementById("customModal").classList.remove("open");
-  }
-  function saveCustomProduct() {
-    const name = document.getElementById("cName").value.trim();
-    if (!name) return;
-    const newItem = {
-      id: "cust_" + Date.now(),
-      name,
-      unit: "бр.",
-      prices: {
-        Lidl: parseFloat(document.getElementById("cLidl").value) || null,
-        Kaufland: parseFloat(document.getElementById("cKaufland").value) || null,
-        Billa: parseFloat(document.getElementById("cBilla").value) || null,
-        METRO: parseFloat(document.getElementById("cMetro").value) || null
-      },
-      city_prices: {}
-    };
-    customItems.push(newItem);
-    localStorage.setItem("cm_custom", JSON.stringify(customItems));
-    ["cName", "cLidl", "cKaufland", "cBilla", "cMetro"].forEach(id => document.getElementById(id).value = "");
-    closeCustomModal();
-    addToCart(newItem.id);
-    renderSuggestions();
-  }
-
-  function shareList() {
-    if (!cart.length) return;
-    const all = getAllItems();
-    const lines = cart.map(c => {
-      const it = all.find(i => i.id === c.id);
-      return `${c.checked ? "✅" : "⬜"} ${it ? it.name : ""} x${c.qty}`;
-    });
-    const text = `🛒 Списък (${selectedCity}):\n` + lines.join("\n");
-    if (navigator.share) {
-      navigator.share({ text });
-    } else {
-      navigator.clipboard.writeText(text);
-      alert("Списъкът е копиран!");
-    }
-  }
-
-  init();
-</script>
-</body>
-</html>
+          <
