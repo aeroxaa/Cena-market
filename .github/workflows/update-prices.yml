@@ -2,8 +2,8 @@ name: Auto Update Prices
 
 on:
   schedule:
-    - cron: '15 5 * * *' # Всяка сутрин в 07:15 ч. българско време (UTC+2)
-  workflow_dispatch:      # Позволява и ръчно пускане с един бутон
+    - cron: '15 5 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,242 +15,186 @@ jobs:
       - name: Изтегляне на текущата база
         uses: actions/checkout@v4
 
-      - name: Извличане на актуални цени от Kolkostruva.bg
+      - name: Извличане на цени, марки и разфасовки от Kolkostruva.bg
         env:
           TZ: Europe/Sofia
         run: |
           python3 - << 'PY'
-          import csv
-          import datetime
-          import io
-          import json
-          import re
-          import statistics
-          import urllib.request
-          import zipfile
+          import csv, datetime, io, json, re, urllib.request, zipfile
 
           with open("prices.json", "r", encoding="utf-8") as f:
               db = json.load(f)
 
           EKATTE_TO_CITY = {
-              "63427": "Русе",
-              "68134": "София",
-              "56784": "Пловдив",
-              "10135": "Варна",
-              "07079": "Бургас",
-              "68850": "Стара Загора",
-              "56722": "Плевен",
-              "10447": "Велико Търново",
-              "04279": "Благоевград",
-              "72624": "Добрич",
-              "83510": "Шумен",
-              "77195": "Хасково",
+              "63427": "Русе", "68134": "София", "56784": "Пловдив", "10135": "Варна",
+              "07079": "Бургас", "68850": "Стара Загора", "56722": "Плевен",
+              "10447": "Велико Търново", "04279": "Благоевград", "72624": "Добрич",
+              "83510": "Шумен", "77195": "Хасково",
           }
 
+          # (задължителни думи, забранени думи, задължителен regex за разфасовка)
           PRODUCT_RULES = {
-              "eggs10": (["яйца"], ["пъдпъдъч", "шоколад", "киндер"]),
-              "milk3": (["прясно мляко"], ["сухо", "конденз", "кокос", "бадем", "овес", "соев"]),
-              "yogurt36": (["кисело мляко"], ["плодов", "айрян", "напитка", "цедено"]),
-              "chicken_fillet": (["пилешко филе", "пилешки гърди"], ["паниран", "пушен", "шунка"]),
-              "pork_neck": (["свински врат"], ["пушен", "маринован"]),
-              "minced_meat": (["кайма"], ["веган", "соев"]),
-              "white_cheese": (["сирене"], ["топен", "крема", "кашкавал", "бри", "синьо", "моцарела"]),
-              "kashkaval": (["кашкавал"], ["паниран", "топен"]),
-              "butter250": (["краве масло", "масло 82"], ["олио", "слънчоглед", "маслин", "зехтин", "маргарин", "фъстъчен"]),
-              "bread_white": (["бял хляб", "хляб бял"], ["пълнозърнест", "ръжен", "типов", "галета"]),
-              "bread_whole": (["пълнозърнест хляб", "хляб пълнозърнест", "типов хляб"], ["галета"]),
-              "oil1l": (["слънчогледово олио", "олио"], ["зехтин", "маслин", "кокос", "мотор", "масло"]),
-              "sugar1kg": (["бяла захар", "захар кристал", "захар"], ["пудра", "кафява", "ванилова", "изделия"]),
-              "flour1kg": (["брашно"], ["царевич", "овес", "бадем", "ориз"]),
-              "rice1kg": (["ориз"], ["мляко", "брашно", "бисквит", "галет"]),
-              "beans1kg": (["бял боб", "боб"], ["консерва", "зелен", "шарен"]),
-              "lentils1kg": (["леща"], ["консерва", "червена"]),
-              "spaghetti500": (["спагети"], ["сос"]),
-              "potatoes": (["картофи"], ["бланширан", "замразен", "чипс", "пюре"]),
-              "tomatoes": (["домати"], ["консерва", "белен", "пюре", "сок", "сушен"]),
-              "cucumbers": (["краставици"], ["кисел", "корнишон", "маринован"]),
-              "onion": (["кромид лук", "лук кромид", "стар лук"], ["пресен", "зелен", "червен", "праз", "пържен"]),
-              "bananas": (["банани"], ["чипс", "сушен"]),
-              "apples": (["ябълки"], ["сок", "оцет", "чипс"]),
-              "lemons": (["лимони"], ["сок", "лимонена"]),
-              "coffee_beans": (["кафе на зърна"], ["разтворимо", "капсули"]),
-              "coffee_ground": (["мляно кафе", "кафе мляно"], ["зърна", "разтворимо", "капсули"]),
-              "water15": (["минерална вода", "изворна вода"], ["газирана", "тоник"]),
-              "toilet_paper": (["тоалетна хартия"], ["кухненска", "мокра"]),
-              "detergent": (["капсули за пране", "перилен препарат"], ["омекотител", "съдомиялна"]),
+              "eggs10": (["яйца"], ["пъдпъд", "шоколад", "киндер", "6 бр", "6бр", "12 бр", "15 бр", "18 бр", "20 бр", "30 бр"], r"(?:\b10\b|10\s*бр)"),
+              "milk3": (["прясно мляко"], ["сухо", "конденз", "кокос", "бадем", "овес", "соев", "200", "250", "500"], None),
+              "yogurt36": (["кисело мляко"], ["плодов", "айрян", "напитка", "цедено", "1000", "1 кг", "1кг", "кофа"], None),
+              "chicken_fillet": (["пилешко филе", "пилешки гърди"], ["паниран", "пушен", "шунка", "200г", "250г", "300г"], None),
+              "pork_neck": (["свински врат"], ["пушен", "маринован", "200г", "300г"], None),
+              "minced_meat": (["кайма"], ["веган", "соев", "200г", "250г"], None),
+              "white_cheese": (["сирене"], ["топен", "крема", "кашкавал", "бри", "синьо", "моцарела", "150г", "200г", "250г", "300г"], None),
+              "kashkaval": (["кашкавал"], ["паниран", "топен", "150г", "200г", "250г", "300г"], None),
+              "butter250": (["краве масло", "масло 82"], ["олио", "слънчоглед", "маслин", "зехтин", "маргарин", "фъстъч", "125", "100"], r"250\s*г"),
+              "bread_white": (["бял хляб", "хляб бял", "хляб добруджа"], ["пълнозърнест", "ръжен", "типов", "галета"], None),
+              "bread_whole": (["пълнозърнест хляб", "хляб пълнозърнест", "типов хляб"], ["галета"], None),
+              "oil1l": (["слънчогледово олио", "олио"], ["зехтин", "маслин", "кокос", "мотор", "масло", "500", "2 л", "3 л", "5 л"], None),
+              "sugar1kg": (["бяла захар", "захар кристал", "захар"], ["пудра", "кафява", "ванилова", "500г"], None),
+              "flour1kg": (["брашно"], ["царевич", "овес", "бадем", "ориз", "500г"], None),
+              "rice1kg": (["ориз"], ["мляко", "брашно", "бисквит", "галет", "500г"], None),
+              "beans1kg": (["бял боб", "боб"], ["консерва", "зелен", "шарен", "500г"], None),
+              "lentils1kg": (["леща"], ["консерва", "червена", "500г"], None),
+              "spaghetti500": (["спагети"], ["сос"], None),
+              "potatoes": (["картофи"], ["бланширан", "замразен", "чипс", "пюре"], None),
+              "tomatoes": (["домати"], ["консерва", "белен", "пюре", "сок", "сушен"], None),
+              "cucumbers": (["краставици"], ["кисел", "корнишон", "маринован"], None),
+              "onion": (["кромид лук", "лук кромид", "стар лук"], ["пресен", "зелен", "червен", "праз", "пържен"], None),
+              "bananas": (["банани"], ["чипс", "сушен"], None),
+              "apples": (["ябълки"], ["сок", "оцет", "чипс"], None),
+              "lemons": (["лимони"], ["сок", "лимонена"], None),
+              "coffee_beans": (["кафе на зърна"], ["разтворимо", "капсули", "200г", "250г"], None),
+              "coffee_ground": (["мляно кафе", "кафе мляно"], ["зърна", "разтворимо", "капсули"], None),
+              "water15": (["минерална вода", "изворна вода"], ["газирана", "тоник", "500", "0.5", "5 л", "10 л", "11 л"], None),
+              "toilet_paper": (["тоалетна хартия"], ["кухненска", "мокра"], None),
+              "detergent": (["капсули за пране", "перилен препарат"], ["омекотител", "съдомиялна"], None),
           }
 
-          def detect_chain(filename):
-              low = filename.lower()
-              if "лидл" in low or "lidl" in low:
-                  return "Lidl"
-              if "кауфланд" in low or "kaufland" in low:
-                  return "Kaufland"
-              if "билла" in low or "billa" in low:
-                  return "Billa"
-              if "метро" in low or "metro" in low:
-                  return "METRO"
+          def detect_chain(fn):
+              low = fn.lower()
+              if "лидл" in low or "lidl" in low: return "Lidl"
+              if "кауфланд" in low or "kaufland" in low: return "Kaufland"
+              if "билла" in low or "billa" in low: return "Billa"
+              if "метро" in low or "metro" in low: return "METRO"
               return None
 
-          def detect_city(place_code, store_name):
-              code = re.sub(r"\D", "", str(place_code or "")).zfill(5)
-              if code in EKATTE_TO_CITY:
-                  return EKATTE_TO_CITY[code]
-              st = str(store_name or "").lower()
+          def detect_city(code, st):
+              c = re.sub(r"\D", "", str(code or "")).zfill(5)
+              if c in EKATTE_TO_CITY: return EKATTE_TO_CITY[c]
+              s = str(st or "").lower()
               for city in db.get("cities", []):
-                  if city.lower() in st:
-                      return city
+                  if city.lower() in s: return city
               return None
 
-          def parse_price(val):
-              if not val:
-                  return None
-              s = str(val).replace(",", ".").strip()
-              s = re.sub(r"[^\d.]", "", s)
+          def parse_price(v):
+              if not v: return None
+              s = re.sub(r"[^\d.]", "", str(v).replace(",", ".").strip())
               try:
                   p = float(s)
-                  return p if 0.10 <= p <= 150.0 else None
+                  return p if 0.15 <= p <= 150.0 else None
               except ValueError:
                   return None
 
           def match_product(name):
               low = name.lower()
-              for pid, (inc, exc) in PRODUCT_RULES.items():
+              for pid, (inc, exc, rx) in PRODUCT_RULES.items():
                   if any(k in low for k in inc) and not any(k in low for k in exc):
-                      return pid
+                      if rx is None or re.search(rx, low):
+                          return pid
               return None
 
-          # Търсим актуалния дневен архив от kolkostruva.bg/opendata
-          zip_bytes = None
-          archive_date = None
-          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/1.0)"}
-
+          zip_bytes, archive_date = None, None
+          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/1.1)"}
           today = datetime.date.today()
-          candidate_urls = [
-              (today - datetime.timedelta(days=d)).strftime("https://kolkostruva.bg/opendata_files/%Y-%m-%d.zip")
-              for d in range(0, 5)
-          ]
+          urls = [(today - datetime.timedelta(days=d)).strftime("https://kolkostruva.bg/opendata_files/%Y-%m-%d.zip") for d in range(0, 5)]
 
           try:
-              req = urllib.request.Request("https://kolkostruva.bg/opendata", headers=headers)
-              html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
-              found = re.findall(r'href=["\']([^"\']*opendata_files/[^"\']+\.zip)["\']', html)
-              for link in found[:3]:
+              html = urllib.request.urlopen(urllib.request.Request("https://kolkostruva.bg/opendata", headers=headers), timeout=20).read().decode("utf-8", errors="ignore")
+              for link in re.findall(r'href=["\']([^"\']*opendata_files/[^"\']+\.zip)["\']', html)[:3]:
                   full = link if link.startswith("http") else "https://kolkostruva.bg/" + link.lstrip("/")
-                  if full not in candidate_urls:
-                      candidate_urls.insert(0, full)
-          except Exception as e:
-              print("Грешка при четене на списъка с архиви:", e)
+                  if full not in urls: urls.insert(0, full)
+          except Exception:
+              pass
 
-          for url in candidate_urls:
+          for u in urls:
               try:
-                  req = urllib.request.Request(url, headers=headers)
-                  with urllib.request.urlopen(req, timeout=45) as resp:
-                      if resp.status == 200:
-                          zip_bytes = resp.read()
-                          m = re.search(r"(\d{4}-\d{2}-\d{2})", url)
+                  with urllib.request.urlopen(urllib.request.Request(u, headers=headers), timeout=45) as r:
+                      if r.status == 200:
+                          zip_bytes = r.read()
+                          m = re.search(r"(\d{4}-\d{2}-\d{2})", u)
                           archive_date = m.group(1) if m else today.strftime("%Y-%m-%d")
-                          print("Изтеглен архив:", url)
                           break
-              except Exception as e:
-                  print("Пропускане на", url, e)
-
-          if not zip_bytes:
-              print("Няма нов архив за изтегляне днес — запазваме текущите цени.")
-              raise SystemExit(0)
-
-          collected_global = {pid: {s: [] for s in db["stores"]} for pid in PRODUCT_RULES}
-          collected_city = {pid: {c: {s: [] for s in db["stores"]} for c in db["cities"]} for pid in PRODUCT_RULES}
-
-          with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
-              for fname in zf.namelist():
-                  if not fname.lower().endswith(".csv"):
-                      continue
-                  chain = detect_chain(fname)
-                  if not chain:
-                      continue
-                  raw_bytes = zf.read(fname)
-                  for enc in ("utf-8-sig", "utf-8", "cp1251"):
-                      try:
-                          text = raw_bytes.decode(enc)
-                          break
-                      except UnicodeDecodeError:
-                          text = None
-                  if not text:
-                      continue
-
-                  sample = text[:2048]
-                  delim = ";" if sample.count(";") > sample.count(",") else ","
-                  reader = csv.reader(io.StringIO(text), delimiter=delim)
-                  header = next(reader, None)
-                  if not header:
-                      continue
-
-                  for row in reader:
-                      if len(row) < 6:
-                          continue
-                      place_code = row[0]
-                      store_name = row[1]
-                      prod_name = row[2]
-                      reg_price = parse_price(row[5])
-                      promo_price = parse_price(row[6]) if len(row) > 6 else None
-                      active_price = promo_price if (promo_price and reg_price and promo_price < reg_price) else reg_price
-                      if not active_price:
-                          continue
-
-                      pid = match_product(prod_name)
-                      if not pid:
-                          continue
-
-                      collected_global[pid][chain].append(active_price)
-                      city = detect_city(place_code, store_name)
-                      if city and city in collected_city[pid]:
-                          collected_city[pid][city][chain].append(active_price)
-
-          updated_count = 0
-          for item in db["items"]:
-              pid = item["id"]
-              if pid not in PRODUCT_RULES:
-                  continue
-              for chain in db["stores"]:
-                  vals = collected_global[pid][chain]
-                  if vals:
-                      # Взимаме долния квартил (реална добра цена без сбъркани стотинки)
-                      vals_sorted = sorted(vals)
-                      idx = max(0, len(vals_sorted) // 4)
-                      item["prices"][chain] = round(vals_sorted[idx], 2)
-                      updated_count += 1
-
-              if "city_prices" not in item:
-                  item["city_prices"] = {}
-              for city in db["cities"]:
-                  city_entry = {}
-                  has_any = False
-                  for chain in db["stores"]:
-                      cvals = collected_city[pid][city][chain]
-                      if cvals:
-                          cvals_sorted = sorted(cvals)
-                          idx = max(0, len(cvals_sorted) // 4)
-                          city_entry[chain] = round(cvals_sorted[idx], 2)
-                          has_any = True
-                      else:
-                          city_entry[chain] = item["prices"].get(chain)
-                  if has_any:
-                      item["city_prices"][city] = city_entry
-
-          now_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
-          db["updated_at"] = now_str
-          if archive_date:
-              try:
-                  d_fmt = datetime.datetime.strptime(archive_date, "%Y-%m-%d").strftime("%d.%m.%Y")
-                  db["source"] = f"Kolkostruva.bg / КЗП ({d_fmt})"
               except Exception:
                   pass
 
+          if not zip_bytes:
+              raise SystemExit(0)
+
+          glob_data = {pid: {s: [] for s in db["stores"]} for pid in PRODUCT_RULES}
+          city_data = {pid: {c: {s: [] for s in db["stores"]} for c in db["cities"]} for pid in PRODUCT_RULES}
+
+          with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+              for fn in zf.namelist():
+                  if not fn.lower().endswith(".csv"): continue
+                  chain = detect_chain(fn)
+                  if not chain: continue
+                  raw = zf.read(fn)
+                  text = None
+                  for enc in ("utf-8-sig", "utf-8", "cp1251"):
+                      try:
+                          text = raw.decode(enc); break
+                      except UnicodeDecodeError:
+                          pass
+                  if not text: continue
+                  delim = ";" if text[:2048].count(";") > text[:2048].count(",") else ","
+                  reader = csv.reader(io.StringIO(text), delimiter=delim)
+                  next(reader, None)
+                  for row in reader:
+                      if len(row) < 6: continue
+                      prod_name = re.sub(r"\s+", " ", row[2].strip())
+                      reg = parse_price(row[5])
+                      promo = parse_price(row[6]) if len(row) > 6 else None
+                      price = promo if (promo and reg and promo < reg) else reg
+                      if not price: continue
+                      pid = match_product(prod_name)
+                      if not pid: continue
+                      glob_data[pid][chain].append((price, prod_name))
+                      city = detect_city(row[0], row[1])
+                      if city and city in city_data[pid]:
+                          city_data[pid][city][chain].append((price, prod_name))
+
+          def pick_best(entries):
+              entries.sort(key=lambda x: x[0])
+              idx = max(0, len(entries) // 4)
+              return round(entries[idx][0], 2), entries[idx][1]
+
+          for item in db["items"]:
+              pid = item["id"]
+              if pid not in PRODUCT_RULES: continue
+              item["names"] = item.get("names", {})
+              for chain in db["stores"]:
+                  vals = glob_data[pid][chain]
+                  if vals:
+                      p, nm = pick_best(vals)
+                      item["prices"][chain] = p
+                      item["names"][chain] = nm
+              item["city_prices"] = item.get("city_prices", {})
+              item["city_names"] = item.get("city_names", {})
+              for city in db["cities"]:
+                  cp, cn, has_any = {}, {}, False
+                  for chain in db["stores"]:
+                      cvals = city_data[pid][city][chain]
+                      if cvals:
+                          p, nm = pick_best(cvals)
+                          cp[chain] = p
+                          cn[chain] = nm
+                          has_any = True
+                      else:
+                          cp[chain] = item["prices"].get(chain)
+                          cn[chain] = item["names"].get(chain, "")
+                  if has_any:
+                      item["city_prices"][city] = cp
+                      item["city_names"][city] = cn
+
+          db["updated_at"] = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
           with open("prices.json", "w", encoding="utf-8") as f:
               json.dump(db, f, ensure_ascii=False, indent=2)
-
-          print(f"Готово! Обновени {updated_count} позиции.")
           PY
 
       - name: Запазване на новите цени
@@ -259,7 +203,7 @@ jobs:
           git config user.email "bot@cenamarket.local"
           git add prices.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: автоматично обновяване на цените [skip ci]"
+            git commit -m "chore: цени с марки и разфасовки [skip ci]"
             git push
           fi
           
