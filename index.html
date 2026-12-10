@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <title>CenaMarket</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --win-bg: #ecfdf5;
+      --win-border: #10b981;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    select.city-select {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    select.city-select option { color: #111827; background: #fff; }
+    .meta-bar {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+
+    /* Резултати по магазини */
+    .stores-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .store-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      position: relative;
+      transition: 0.2s;
+    }
+    .store-card.winner {
+      background: var(--win-bg);
+      border-color: var(--win-border);
+      box-shadow: 0 4px 12px rgba(16,185,129,0.18);
+    }
+    .badge {
+      position: absolute;
+      top: -9px;
+      right: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+    .store-name { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+    .store-total { font-size: 21px; font-weight: 800; color: var(--text); }
+    .store-bgn { font-size: 12px; color: var(--muted); }
+    .store-sub { font-size: 11px; color: var(--primary-dark); margin-top: 4px; font-weight: 600; }
+
+    .split-tip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Търсене и добавяне */
+    .search-box {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    .search-row { display: flex; gap: 8px; }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1px solid var(--primary);
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .suggestions {
+      margin-top: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+    }
+    .sugg-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 4px;
+      border-bottom: 1px solid #f3f4f6;
+      gap: 8px;
+    }
+    .sugg-title { font-size: 14px; font-weight: 600; }
+    .sugg-prices { font-size: 11px; color: var(--muted); }
+
+    /* Списък за пазаруване */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 2px 8px;
+    }
+    .list-header h2 { font-size: 16px; margin: 0; }
+    .list-actions { display: flex; gap: 6px; }
+    .list-actions button { padding: 6px 10px; font-size: 12px; }
+
+    .cart-item {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .cart-item.checked { opacity: 0.55; }
+    .cart-item.checked .cart-name { text-decoration: line-through; }
+    .cart-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cart-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .cart-left input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+    .cart-name { font-weight: 700; font-size: 15px; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .qty-val { min-width: 24px; text-align: center; font-weight: 700; font-size: 14px; }
+    .cart-breakdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+      text-align: center;
+    }
+    .mini-cell { background: #f9fafb; border-radius: 6px; padding: 4px 2px; }
+    .mini-cell.best { background: #d1fae5; color: #065f46; font-weight: 700; }
+
+    /* Модал за ръчен продукт */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .modal-grid label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 3px; }
+    .empty-msg { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">🛒 CenaMarket</div>
+    <select id="citySelect" class="city-select" onchange="changeCity()"></select>
+  </div>
+  <div class="meta-bar">
+    <span id="updateInfo">Зареждане на цени...</span>
+    <span>1 € = 1.95583 лв.</span>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Обща сметка по магазини -->
+  <div id="storesGrid" class="stores-grid"></div>
+  <div id="splitTip" class="split-tip" style="display:none;"></div>
+
+  <!-- Търсене и добавяне -->
+  <div class="search-box">
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="Търси продукт (напр. яйца, мляко, пилешко)..." oninput="renderSuggestions()" />
+      <button class="btn btn-outline" onclick="openCustomModal()">+ Нов</button>
+    </div>
+    <div id="suggestions" class="suggestions"></div>
+  </div>
+
+  <!-- Списък за пазаруване -->
+  <div class="list-header">
+    <h2>Твоят списък (<span id="itemCount">0</span>)</h2>
+    <div class="list-actions">
+      <button class="btn btn-outline" onclick="shareList()">Сподели</button>
+      <button class="btn btn-danger" onclick="clearChecked()">Изчисти ✓</button>
+    </div>
+  </div>
+  <div id="cartList"></div>
+</div>
+
+<!-- Модал за добавяне на собствен продукт -->
+<div id="customModal" class="modal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 10px;">Добави продукт ръчно (€)</h3>
+    <input type="text" id="cName" placeholder="Име на продукта (напр. Кашкавал Маджаров 400г)" />
+    <div class="modal-grid">
+      <div><label>Lidl (€)</label><input type="number" step="0.01" id="cLidl" placeholder="0.00" /></div>
+      <div><label>Kaufland (€)</label><input type="number" step="0.01" id="cKaufland" placeholder="0.00" /></div>
+      <div><label>Billa (€)</label><input type="number" step="0.01" id="cBilla" placeholder="0.00" /></div>
+      <div><label>METRO (€)</label><input type="number" step="0.01" id="cMetro" placeholder="0.00" /></div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeCustomModal()">Отказ</button>
+      <button class="btn" onclick="saveCustomProduct()">Добави в списъка</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BGN_RATE = 1.95583;
+  const STORES = ["Lidl", "Kaufland", "Billa", "METRO"];
+  let db = { updated_at: "", cities: ["Русе"], items: [] };
+  let selectedCity = localStorage.getItem("cm_city") || "Русе";
+  let cart = JSON.parse(localStorage.getItem("cm_cart") || "[]");
+  let customItems = JSON.parse(localStorage.getItem("cm_custom") || "[]");
+
+  async function init() {
+    try {
+      const res = await fetch("prices.json?t=" + Date.now());
+      if (res.ok) {
+        db = await res.json();
+        localStorage.setItem("cm_db_cache", JSON.stringify(db));
+      } else {
+        throw new Error("Offline");
+      }
+    } catch (e) {
+      const cached = localStorage.getItem("cm_db_cache");
+      if (cached) db = JSON.parse(cached);
+    }
+
+    const citySel = document.getElementById("citySelect");
+    const cities = db.cities && db.cities.length ? db.cities : ["Русе", "София", "Пловдив", "Варна"];
+    if (!cities.includes(selectedCity)) selectedCity = cities[0];
+    citySel.innerHTML = cities.map(c => `<option value="${c}" ${c === selectedCity ? "selected" : ""}>📍 ${c}</option>`).join("");
+
+    document.getElementById("updateInfo").textContent = "Обновено: " + (db.updated_at || "днес");
+    renderSuggestions();
+    renderAll();
+  }
+
+  function changeCity() {
+    selectedCity = document.getElementById("citySelect").value;
+    localStorage.setItem("cm_city", selectedCity);
+    renderSuggestions();
+    renderAll();
+  }
+
+  function getAllItems() {
+    return [...(db.items || []), ...customItems];
+  }
+
+  function getItemPricesForCity(item) {
+    if (item.city_prices && item.city_prices[selectedCity]) {
+      return item.city_prices[selectedCity];
+    }
+    return item.prices || {};
+  }
+
+  function renderSuggestions() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const box = document.getElementById("suggestions");
+    const all = getAllItems();
+    const filtered = q
+      ? all.filter(it => it.name.toLowerCase().includes(q))
+      : all.slice(0, 6);
+
+    if (!filtered.length) {
+      box.innerHTML = `<div style="padding:10px 4px; font-size:13px; color:#6b7280;">Няма намерен продукт. Натисни <b>+ Нов</b>, за да го добавиш.</div>`;
+      return;
+    }
+
+    box.innerHTML = filtered.map(it => {
+      const p = getItemPricesForCity(it);
+      const valid = STORES.map(s => p[s]).filter(v => typeof v === "number" && v > 0);
+      const minP = valid.length ? Math.min(...valid).toFixed(2) + " €" : "—";
+      return `
+        <div class="sugg-item">
+          <div>
+            <div class="sugg-title">${it.name}</div>
+            <div class="sugg-prices">Най-ниска цена: <b>${minP}</b></div>
+          </div>
+          <button class="btn" style="padding:7px 11px; font-size:13px;" onclick="addToCart('${it.id}')">+ Добави</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function addToCart(id) {
+    const existing = cart.find(c => c.id === id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.unshift({ id, qty: 1, checked: false });
+    }
+    saveCart();
+    renderAll();
+  }
+
+  function updateQty(id, delta) {
+    const idx = cart.findIndex(c => c.id === id);
+    if (idx === -1) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    saveCart();
+    renderAll();
+  }
+
+  function toggleCheck(id) {
+    const item = cart.find(c => c.id === id);
+    if (item) item.checked = !item.checked;
+    saveCart();
+    renderAll();
+  }
+
+  function clearChecked() {
+    cart = cart.filter(c => !c.checked);
+    saveCart();
+    renderAll();
+  }
+
+  function saveCart() {
+    localStorage.setItem("cm_cart", JSON.stringify(cart));
+  }
+
+  function renderAll() {
+    const allItems = getAllItems();
+    const totals = { Lidl: 0, Kaufland: 0, Billa: 0, METRO: 0 };
+    const foundCounts = { Lidl: 0, Kaufland: 0, Billa: 0, METRO: 0 };
+    let splitBestTotal = 0;
+
+    document.getElementById("itemCount").textContent = cart.length;
+
+    const cartHtml = cart.map(entry => {
+      const product = allItems.find(i => i.id === entry.id);
+      if (!product) return "";
+      const prices = getItemPricesForCity(product);
+
+      let rowMin = Infinity;
+      STORES.forEach(s => {
+        const val = prices[s];
+        if (typeof val === "number" && val > 0) {
+          totals[s] += val * entry.qty;
+          foundCounts[s] += 1;
+          if (val < rowMin) rowMin = val;
+        }
+      });
+      if (rowMin < Infinity) splitBestTotal += rowMin * entry.qty;
+
+      const cells = STORES.map(s => {
+        const val = prices[s];
+        const isBest = typeof val === "number" && val === rowMin;
+        const label = typeof val === "number" && val > 0 ? (val * entry.qty).toFixed(2) + " €" : "—";
+        return `<div class="mini-cell ${isBest ? "best" : ""}">${s}<br>${label}</div>`;
+      }).join("");
+
+      return `
+        <div class="cart-item ${entry.checked ? "checked" : ""}">
+          <div class="cart-top">
+            <div class="cart-left" onclick="toggleCheck('${entry.id}')">
+              <input type="checkbox" ${entry.checked ? "checked" : ""} onchange="event.stopPropagation(); toggleCheck('${entry.id}')" />
+              <div class="cart-name">${product.name}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateQty('${entry.id}', -1)">−</button>
+              <span class="qty-val">${entry.qty}</span>
+              <button class="qty-btn" onclick="updateQty('${entry.id}', 1)">+</button>
+            </div>
+          </div>
+          <div class="cart-breakdown">${cells}</div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("cartList").innerHTML = cartHtml || `<div class="empty-msg">Списъкът ти е празен.<br>Избери продукти от търсачката горе, за да сравниш магазините.</div>`;
+
+    // Намиране на победителя (сред магазините с най-много покрити артикули)
+    const maxCoverage = Math.max(...STORES.map(s => foundCounts[s]));
+    let winnerStore = null;
+    let minTotal = Infinity;
+    let maxTotal = 0;
+
+    STORES.forEach(s => {
+      if (cart.length > 0 && foundCounts[s] === maxCoverage && totals[s] > 0) {
+        if (totals[s] < minTotal) {
+          minTotal = totals[s];
+          winnerStore = s;
+        }
+        if (totals[s] > maxTotal) maxTotal = totals[s];
+      }
+    });
+
+    document.getElementById("storesGrid").innerHTML = STORES.map(s => {
+      const t = totals[s];
+      const bgn = (t * BGN_RATE).toFixed(2);
+      const isWin = s === winnerStore && cart.length > 0;
+      const diff = (maxTotal - t).toFixed(2);
+      return `
+        <div class="store-card ${isWin ? "winner" : ""}">
+          ${isWin ? `<div class="badge">Най-евтино</div>` : ""}
+          <div class="store-name">${s}</div>
+          <div class="store-total">${t.toFixed(2)} €</div>
+          <div class="store-bgn">≈ ${bgn} лв.</div>
+          <div class="store-sub">
+            ${cart.length === 0 ? "Добави продукти" : (isWin && diff > 0 ? `Спестяваш ${diff} €` : `${foundCounts[s]}/${cart.length} продукта`)}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const tipEl = document.getElementById("splitTip");
+    if (cart.length > 0 && winnerStore && (minTotal - splitBestTotal) >= 0.20) {
+      tipEl.style.display = "flex";
+      tipEl.innerHTML = `<span>💡 Ако вземеш всеки продукт от най-евтиния магазин:</span><b>${splitBestTotal.toFixed(2)} €</b>`;
+    } else {
+      tipEl.style.display = "none";
+    }
+  }
+
+  function openCustomModal() {
+    document.getElementById("cName").value = document.getElementById("searchInput").value;
+    document.getElementById("customModal").classList.add("open");
+  }
+  function closeCustomModal() {
+    document.getElementById("customModal").classList.remove("open");
+  }
+  function saveCustomProduct() {
+    const name = document.getElementById("cName").value.trim();
+    if (!name) return;
+    const newItem = {
+      id: "cust_" + Date.now(),
+      name,
+      unit: "бр.",
+      prices: {
+        Lidl: parseFloat(document.getElementById("cLidl").value) || null,
+        Kaufland: parseFloat(document.getElementById("cKaufland").value) || null,
+        Billa: parseFloat(document.getElementById("cBilla").value) || null,
+        METRO: parseFloat(document.getElementById("cMetro").value) || null
+      },
+      city_prices: {}
+    };
+    customItems.push(newItem);
+    localStorage.setItem("cm_custom", JSON.stringify(customItems));
+    ["cName", "cLidl", "cKaufland", "cBilla", "cMetro"].forEach(id => document.getElementById(id).value = "");
+    closeCustomModal();
+    addToCart(newItem.id);
+    renderSuggestions();
+  }
+
+  function shareList() {
+    if (!cart.length) return;
+    const all = getAllItems();
+    const lines = cart.map(c => {
+      const it = all.find(i => i.id === c.id);
+      return `${c.checked ? "✅" : "⬜"} ${it ? it.name : ""} x${c.qty}`;
+    });
+    const text = `🛒 Списък (${selectedCity}):\n` + lines.join("\n");
+    if (navigator.share) {
+      navigator.share({ text });
+    } else {
+      navigator.clipboard.writeText(text);
+      alert("Списъкът е копиран!");
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
