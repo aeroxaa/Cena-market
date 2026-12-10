@@ -15,7 +15,7 @@ jobs:
       - name: Изтегляне на текущата база
         uses: actions/checkout@v4
 
-      - name: Извличане на 100% от каталога от Kolkostruva.bg
+      - name: Извличане на пълния каталог от Kolkostruva.bg
         env:
           TZ: Europe/Sofia
         run: |
@@ -62,8 +62,8 @@ jobs:
           STOP_WORDS = {"масленост", "масленос", "охладено", "охладен", "опаковка", "размер", "клас", "тип", "бр"}
           HAS_LETTERS = re.compile(r"[а-яА-Яa-zA-Z]{2,}")
 
-          def detect_chain(fn):
-              low = fn.lower()
+          def detect_chain(text):
+              low = str(text or "").lower()
               if "лидл" in low or "lidl" in low: return "Lidl"
               if "кауфланд" in low or "kaufland" in low: return "Kaufland"
               if "билла" in low or "billa" in low: return "Billa"
@@ -75,7 +75,7 @@ jobs:
                   c = re.sub(r"\D", "", str(row[city_idx] or "")).zfill(5)
                   if c in EKATTE_TO_CITY:
                       return EKATTE_TO_CITY[c]
-              for cell in row[:4]:
+              for cell in row[:5]:
                   s = str(cell or "")
                   digits = re.sub(r"\D", "", s)
                   if len(digits) == 5 and digits in EKATTE_TO_CITY:
@@ -91,10 +91,12 @@ jobs:
 
           def parse_price(v):
               if not v: return None
-              s = re.sub(r"[^\d.]", "", str(v).replace(",", ".").strip())
+              s = str(v).replace(",", ".").strip()
+              if not re.match(r"^\d+(?:\.\d{1,2})?$", s):
+                  s = re.sub(r"[^\d.]", "", s)
               try:
                   p = float(s)
-                  return round(p, 2) if 0.01 <= p <= 500.0 else None
+                  return round(p, 2) if 0.05 <= p <= 400.0 else None
               except ValueError:
                   return None
 
@@ -117,13 +119,13 @@ jobs:
               clean = sorted(set(t for t in tokens if len(t) > 1 and t not in STOP_WORDS))
               return "|".join(clean[:6]) if clean else s[:40]
 
-          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/4.0)"}
+          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/5.0)"}
           today = datetime.date.today()
-          urls = [(today - datetime.timedelta(days=d)).strftime("https://kolkostruva.bg/opendata_files/%Y-%m-%d.zip") for d in range(0, 5)]
+          urls = [(today - datetime.timedelta(days=d)).strftime("https://kolkostruva.bg/opendata_files/%Y-%m-%d.zip") for d in range(0, 6)]
 
           try:
               html = urllib.request.urlopen(urllib.request.Request("https://kolkostruva.bg/opendata", headers=headers), timeout=20).read().decode("utf-8", errors="ignore")
-              for link in re.findall(r'href=["\']([^"\']*opendata_files/[^"\']+\.zip)["\']', html)[:3]:
+              for link in re.findall(r'href=["\']([^"\']*opendata_files/[^"\']+\.zip)["\']', html)[:4]:
                   full = link if link.startswith("http") else "https://kolkostruva.bg/" + link.lstrip("/")
                   if full not in urls: urls.insert(0, full)
           except Exception:
@@ -148,8 +150,7 @@ jobs:
           with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
               for fn in zf.namelist():
                   if not fn.lower().endswith(".csv"): continue
-                  chain = detect_chain(fn)
-                  if not chain: continue
+                  file_chain = detect_chain(fn)
                   raw = zf.read(fn)
                   text = None
                   for enc in ("utf-8-sig", "utf-8", "cp1251"):
@@ -170,5 +171,90 @@ jobs:
                           city_idx = idx
                       elif "обект" in cl:
                           store_idx = idx
-                      elif "наименование" in cl and not any(k in cl for k in ("код", "
-                      
+                      elif ("наименование" in cl or "продукт" in cl or "стока" in cl) and not any(k in cl for k in ("код", "номер", "категория", "обект", "верига")):
+                          name_idx = idx
+                      elif "цена" in cl:
+                          price_idxs.append(idx)
+                  if not price_idxs:
+                      price_idxs = list(range(max(3, len(hdr) - 3), len(hdr)))
+
+                  for row in reader:
+                      if len(row) <= name_idx: continue
+                      chain = file_chain or detect_chain(" ".join(row[:3]))
+                      if not chain: continue
+
+                      prod_name = re.sub(r"\s+", " ", row[name_idx].strip())
+                      if not HAS_LETTERS.search(prod_name):
+                          for alt_idx in range(len(row)):
+                              if alt_idx in (city_idx, store_idx) or alt_idx in price_idxs:
+                                  continue
+                              cand = re.sub(r"\s+", " ", row[alt_idx].strip())
+                              if HAS_LETTERS.search(cand) and len(cand) >= 3:
+                                  prod_name = cand
+                                  break
+                      if not HAS_LETTERS.search(prod_name):
+                          continue
+
+                      valid_prices = [parse_price(row[i]) for i in price_idxs if i < len(row)]
+                      valid_prices = [p for p in valid_prices if p is not None]
+                      if not valid_prices: continue
+                      price = min(valid_prices)
+
+                      city = detect_city_row(row, city_idx)
+                      if city:
+                          prev = city_store_raw[city][chain].get(prod_name)
+                          if prev is None or price < prev:
+                              city_store_raw[city][chain][prod_name] = price
+                      else:
+                          prev_n = national_raw[chain].get(prod_name)
+                          if prev_n is None or price < prev_n:
+                              national_raw[chain][prod_name] = price
+
+          now_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
+
+          for city, slug in CITY_SLUGS.items():
+              for ch in ["Lidl", "Kaufland", "Billa", "METRO"]:
+                  if len(city_store_raw[city][ch]) < 50 and national_raw[ch]:
+                      for nm, pr in national_raw[ch].items():
+                          if nm not in city_store_raw[city][ch]:
+                              city_store_raw[city][ch][nm] = pr
+
+              grouped = {}
+              for ch in ["Lidl", "Kaufland", "Billa", "METRO"]:
+                  for prod_name, price in city_store_raw[city][ch].items():
+                      key = make_key(prod_name)
+                      bucket = grouped.setdefault(key, {})
+                      prev = bucket.get(ch)
+                      if prev is None or price < prev[0]:
+                          bucket[ch] = (price, prod_name)
+
+              items = []
+              sorted_buckets = sorted(grouped.items(), key=lambda kv: (-len(kv[1]), list(kv[1].values())[0][1]))
+              for idx, (key, chains_map) in enumerate(sorted_buckets):
+                  display_name = min(chains_map.values(), key=lambda x: len(x[1]))[1]
+                  prices = {ch: val[0] for ch, val in chains_map.items()}
+                  names = {ch: val[1] for ch, val in chains_map.items()}
+                  items.append({"id": f"{slug}_{idx}", "name": display_name, "prices": prices, "names": names})
+
+              catalog = {}
+              for ch in ["Lidl", "Kaufland", "Billa", "METRO"]:
+                  sorted_ch = sorted(city_store_raw[city][ch].items(), key=lambda x: x[0])
+                  catalog[ch] = [[nm, pr] for nm, pr in sorted_ch]
+
+              out = {"updated_at": now_str, "city": city, "items": items, "catalog": catalog}
+              with open(f"prices_{slug}.json", "w", encoding="utf-8") as f:
+                  json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+
+          print("Русе бройки:", {k: len(v) for k, v in city_store_raw["Русе"].items()})
+          PY
+
+      - name: Запазване на каталозите
+        run: |
+          git config user.name "CenaMarket Bot"
+          git config user.email "bot@cenamarket.local"
+          git add prices_*.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: пълен каталог без лимити [skip ci]"
+            git push
+          fi
+          
