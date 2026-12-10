@@ -1,536 +1,225 @@
 <!DOCTYPE html>
 <html lang="bg">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#059669" />
-  <title>CenaMarket</title>
-  <link rel="manifest" href="manifest.json" />
-  <style>
-    :root {
-      --primary: #059669;
-      --primary-dark: #047857;
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --win-bg: #ecfdf5;
-      --win-border: #10b981;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 90px;
-    }
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-    }
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-    select.city-select {
-      background: rgba(255,255,255,0.18);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.4);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 14px;
-      font-weight: 600;
-      outline: none;
-    }
-    select.city-select option { color: #111827; background: #fff; }
-    .meta-bar {
-      font-size: 11px;
-      opacity: 0.95;
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .refresh-btn {
-      background: rgba(255,255,255,0.2);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 8px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .container { max-width: 600px; margin: 0 auto; padding: 12px; }
-
-    .stores-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .store-card {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      position: relative;
-      transition: 0.2s;
-    }
-    .store-card.winner {
-      background: var(--win-bg);
-      border-color: var(--win-border);
-      box-shadow: 0 4px 12px rgba(16,185,129,0.18);
-    }
-    .badge {
-      position: absolute;
-      top: -9px;
-      right: 10px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 99px;
-      text-transform: uppercase;
-    }
-    .store-name { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
-    .store-total { font-size: 21px; font-weight: 800; color: var(--text); }
-    .store-bgn { font-size: 12px; color: var(--muted); }
-    .store-sub { font-size: 11px; color: var(--primary-dark); margin-top: 4px; font-weight: 600; }
-
-    .split-tip {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .search-box {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      margin-bottom: 14px;
-    }
-    .search-row { display: flex; gap: 8px; }
-    input[type="text"], input[type="number"] {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 15px;
-      outline: none;
-    }
-    input[type="text"]:focus { border-color: var(--primary); }
-    .btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-outline {
-      background: #fff;
-      color: var(--primary-dark);
-      border: 1px solid var(--primary);
-    }
-    .btn-danger {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .suggestions {
-      margin-top: 8px;
-      max-height: 240px;
-      overflow-y: auto;
-      border-top: 1px solid var(--border);
-    }
-    .sugg-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 4px;
-      border-bottom: 1px solid #f3f4f6;
-      gap: 8px;
-    }
-    .sugg-title { font-size: 14px; font-weight: 600; }
-    .sugg-prices { font-size: 11px; color: var(--muted); }
-
-    .list-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 14px 2px 8px;
-    }
-    .list-header h2 { font-size: 16px; margin: 0; }
-    .list-actions { display: flex; gap: 6px; }
-    .list-actions button { padding: 6px 10px; font-size: 12px; }
-
-    .cart-item {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin-bottom: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .cart-item.checked { opacity: 0.55; }
-    .cart-item.checked .cart-name { text-decoration: line-through; }
-    .cart-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .cart-left { display: flex; align-items: center; gap: 10px; flex: 1; }
-    .cart-left input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
-    .cart-name { font-weight: 700; font-size: 15px; }
-    .qty-controls { display: flex; align-items: center; gap: 6px; }
-    .qty-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      font-weight: 800;
-      font-size: 16px;
-    }
-    .qty-val { min-width: 24px; text-align: center; font-weight: 700; font-size: 14px; }
-    .cart-breakdown {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-      font-size: 11px;
-      text-align: center;
-    }
-    .mini-cell { background: #f9fafb; border-radius: 6px; padding: 4px 2px; }
-    .mini-cell.best { background: #d1fae5; color: #065f46; font-weight: 700; }
-
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      background: #fff;
-      border-radius: 16px;
-      padding: 16px;
-      width: 100%;
-      max-width: 420px;
-    }
-    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-    .modal-grid label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 3px; }
-    .empty-msg { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 14px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CenaMarket</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f3f4f6;color:#111827;padding-bottom:80px}
+header{background:#059669;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:20}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-size:19px;font-weight:800}
+select{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 8px;font-size:14px;font-weight:600}
+select option{color:#111;background:#fff}
+.meta{font-size:11px;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+.rbtn{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700}
+.wrap{max-width:600px;margin:0 auto;padding:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.card{background:#fff;border:2px solid #e5e7eb;border-radius:12px;padding:10px;position:relative}
+.card.win{background:#ecfdf5;border-color:#10b981}
+.badge{position:absolute;top:-8px;right:8px;background:#059669;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px}
+.sname{font-weight:800;font-size:14px}
+.stotal{font-size:20px;font-weight:800;margin:2px 0}
+.sbgn{font-size:11px;color:#6b7280}
+.ssub{font-size:11px;color:#047857;font-weight:600;margin-top:2px}
+.tip{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px;display:none;justify-content:space-between}
+.box{background:#fff;border-radius:12px;padding:10px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.row{display:flex;gap:6px}
+input[type=text],input[type=number]{width:100%;padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+.btn{background:#059669;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.btn2{background:#fff;color:#047857;border:1px solid #059669}
+.btn3{background:#fee2e2;color:#b91c1c}
+.sug{margin-top:6px;max-height:210px;overflow-y:auto}
+.sitem{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #f3f4f6;gap:6px}
+.stitle{font-size:13px;font-weight:600}
+.sprice{font-size:11px;color:#6b7280}
+.lhdr{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 6px}
+.lhdr h2{font-size:15px;margin:0}
+.citem{background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.citem.chk{opacity:.5}
+.citem.chk .cname{text-decoration:line-through}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cleft{display:flex;align-items:center;gap:8px;flex:1}
+.cname{font-weight:700;font-size:14px}
+.qbtn{width:28px;height:28px;border-radius:6px;border:1px solid #d1d5db;background:#f9fafb;font-weight:800}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;padding-top:6px;border-top:1px dashed #e5e7eb;font-size:11px;text-align:center}
+.cell{background:#f9fafb;border-radius:5px;padding:3px}
+.cell.best{background:#d1fae5;color:#065f46;font-weight:700}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:400px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+</style>
 </head>
 <body>
-
 <header>
-  <div class="header-top">
+  <div class="top">
     <div class="logo">🛒 CenaMarket</div>
-    <select id="citySelect" class="city-select" onchange="changeCity()"></select>
+    <select id="city" onchange="setCity()"></select>
   </div>
-  <div class="meta-bar">
-    <span id="updateInfo">Зареждане...</span>
-    <button class="refresh-btn" onclick="loadRemotePrices(true)">🔄 Обнови</button>
+  <div class="meta">
+    <span id="info">Зареждане...</span>
+    <button class="rbtn" onclick="sync(1)">🔄 Обнови</button>
   </div>
 </header>
-
-<div class="container">
-  <div id="storesGrid" class="stores-grid"></div>
-  <div id="splitTip" class="split-tip" style="display:none;"></div>
-
-  <div class="search-box">
-    <div class="search-row">
-      <input type="text" id="searchInput" placeholder="Търси продукт (яйца, мляко, пилешко, банани)..." oninput="renderSuggestions()" />
-      <button class="btn btn-outline" onclick="openCustomModal()">+ Нов</button>
+<div class="wrap">
+  <div id="grid" class="grid"></div>
+  <div id="tip" class="tip"></div>
+  <div class="box">
+    <div class="row">
+      <input type="text" id="q" placeholder="Търси продукт..." oninput="drawSug()">
+      <button class="btn btn2" onclick="openM()">+ Нов</button>
     </div>
-    <div id="suggestions" class="suggestions"></div>
+    <div id="sug" class="sug"></div>
   </div>
-
-  <div class="list-header">
-    <h2>Твоят списък (<span id="itemCount">0</span>)</h2>
-    <div class="list-actions">
-      <button class="btn btn-outline" onclick="shareList()">Сподели</button>
-      <button class="btn btn-danger" onclick="clearChecked()">Изчисти ✓</button>
+  <div class="lhdr">
+    <h2>Списък (<span id="cnt">0</span>)</h2>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn2" onclick="share()">Сподели</button>
+      <button class="btn btn3" onclick="clr()">Изчисти ✓</button>
     </div>
   </div>
-  <div id="cartList"></div>
+  <div id="list"></div>
 </div>
-
-<div id="customModal" class="modal">
-  <div class="modal-box">
-    <h3 style="margin:0 0 10px;">Добави продукт ръчно (€)</h3>
-    <input type="text" id="cName" placeholder="Име на продукта" />
-    <div class="modal-grid">
-      <div><label>Lidl (€)</label><input type="number" step="0.01" id="cLidl" placeholder="0.00" /></div>
-      <div><label>Kaufland (€)</label><input type="number" step="0.01" id="cKaufland" placeholder="0.00" /></div>
-      <div><label>Billa (€)</label><input type="number" step="0.01" id="cBilla" placeholder="0.00" /></div>
-      <div><label>METRO (€)</label><input type="number" step="0.01" id="cMetro" placeholder="0.00" /></div>
+<div id="mod" class="modal">
+  <div class="mbox">
+    <h3 style="margin:0 0 8px">Нов продукт (€)</h3>
+    <input type="text" id="cn" placeholder="Име на продукта">
+    <div class="mgrid">
+      <input type="number" step="0.01" id="c1" placeholder="Lidl (€)">
+      <input type="number" step="0.01" id="c2" placeholder="Kaufland (€)">
+      <input type="number" step="0.01" id="c3" placeholder="Billa (€)">
+      <input type="number" step="0.01" id="c4" placeholder="METRO (€)">
     </div>
-    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-      <button class="btn btn-outline" onclick="closeCustomModal()">Отказ</button>
-      <button class="btn" onclick="saveCustomProduct()">Добави в списъка</button>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn2" onclick="closeM()">Отказ</button>
+      <button class="btn" onclick="saveM()">Добави</button>
     </div>
   </div>
 </div>
-
 <script>
-  const BGN_RATE = 1.95583;
-  const STORES = ["Lidl", "Kaufland", "Billa", "METRO"];
-  const REMOTE_PRICES_URL = "https://raw.githubusercontent.com/aeroxaa/Cena-market/main/prices.json";
+window.onerror = function(m) { document.getElementById("info").textContent = "Грешка: " + m; };
+const RATE = 1.95583, STORES = ["Lidl", "Kaufland", "Billa", "METRO"];
+const URL_DB = "https://raw.githubusercontent.com/aeroxaa/Cena-market/main/prices.json";
+const BASE = {
+  updated_at: "10.12.2026",
+  cities: ["Русе","София","Пловдив","Варна","Бургас","Стара Загора","Плевен","Велико Търново","Благоевград","Добрич","Шумен","Хасково"],
+  items: [
+    {id:"eggs10",name:"Яйца размер M (10 бр.)",prices:{Lidl:2.19,Kaufland:2.15,Billa:2.35,METRO:2.09}},
+    {id:"milk3",name:"Прясно мляко 3% (1 л)",prices:{Lidl:1.39,Kaufland:1.35,Billa:1.49,METRO:1.32}},
+    {id:"yogurt36",name:"Кисело мляко 3.6% (400 г)",prices:{Lidl:0.79,Kaufland:0.75,Billa:0.85,METRO:0.74}},
+    {id:"chicken_fillet",name:"Пилешко филе (1 кг)",prices:{Lidl:6.49,Kaufland:6.29,Billa:6.89,METRO:6.19}},
+    {id:"pork_neck",name:"Свински врат (1 кг)",prices:{Lidl:5.89,Kaufland:5.69,Billa:6.19,METRO:5.59}},
+    {id:"minced_meat",name:"Кайма смес (1 кг)",prices:{Lidl:4.99,Kaufland:4.89,Billa:5.29,METRO:4.79}},
+    {id:"white_cheese",name:"Краве сирене (1 кг)",prices:{Lidl:7.49,Kaufland:7.29,Billa:7.89,METRO:7.15}},
+    {id:"kashkaval",name:"Кашкавал (1 кг)",prices:{Lidl:9.99,Kaufland:9.79,Billa:10.49,METRO:9.59}},
+    {id:"butter250",name:"Краве масло 82% (250 г)",prices:{Lidl:2.69,Kaufland:2.59,Billa:2.89,METRO:2.55}},
+    {id:"bread_white",name:"Хляб бял (650 г)",prices:{Lidl:0.89,Kaufland:0.85,Billa:0.95,METRO:0.84}},
+    {id:"oil1l",name:"Олио слънчогледово (1 л)",prices:{Lidl:1.59,Kaufland:1.55,Billa:1.69,METRO:1.49}},
+    {id:"sugar1kg",name:"Захар бяла (1 кг)",prices:{Lidl:0.99,Kaufland:0.95,Billa:1.09,METRO:0.92}},
+    {id:"flour1kg",name:"Брашно тип 500 (1 кг)",prices:{Lidl:0.79,Kaufland:0.75,Billa:0.85,METRO:0.72}},
+    {id:"rice1kg",name:"Ориз бисерен (1 кг)",prices:{Lidl:1.69,Kaufland:1.65,Billa:1.79,METRO:1.59}},
+    {id:"potatoes",name:"Картофи (1 кг)",prices:{Lidl:0.69,Kaufland:0.65,Billa:0.79,METRO:0.62}},
+    {id:"tomatoes",name:"Домати (1 кг)",prices:{Lidl:2.29,Kaufland:2.19,Billa:2.49,METRO:2.15}},
+    {id:"cucumbers",name:"Краставици (1 кг)",prices:{Lidl:1.99,Kaufland:1.89,Billa:2.19,METRO:1.85}},
+    {id:"bananas",name:"Банани (1 кг)",prices:{Lidl:1.49,Kaufland:1.45,Billa:1.59,METRO:1.42}},
+    {id:"apples",name:"Ябълки (1 кг)",prices:{Lidl:1.19,Kaufland:1.15,Billa:1.29,METRO:1.09}},
+    {id:"coffee_beans",name:"Кафе на зърна (1 кг)",prices:{Lidl:12.99,Kaufland:12.49,Billa:13.99,METRO:11.99}},
+    {id:"water15",name:"Минерална вода (1.5 л)",prices:{Lidl:0.45,Kaufland:0.42,Billa:0.49,METRO:0.39}}
+  ]
+};
+function loadLS(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return v || def; } catch(e) { return def; } }
+let db = loadLS("cm_db", BASE), city = localStorage.getItem("cm_city") || "Русе";
+let cart = loadLS("cm_cart2", []), cust = loadLS("cm_cust", []);
+if (!Array.isArray(db.items) || !db.items.length) db = BASE;
 
-  const FALLBACK_DB = {
-    updated_at: "10.12.2026 (базова)",
-    cities: ["Русе", "София", "Пловдив", "Варна", "Бургас", "Стара Загора", "Плевен", "Велико Търново", "Благоевград", "Добрич", "Шумен", "Хасково"],
-    items: [
-      { id: "eggs10", name: "Яйца размер M (10 бр.)", prices: { Lidl: 2.19, Kaufland: 2.15, Billa: 2.35, METRO: 2.09 }, city_prices: {} },
-      { id: "milk3", name: "Прясно мляко 3% (1 л)", prices: { Lidl: 1.39, Kaufland: 1.35, Billa: 1.49, METRO: 1.32 }, city_prices: {} },
-      { id: "yogurt36", name: "Кисело мляко 3.6% (400 г)", prices: { Lidl: 0.79, Kaufland: 0.75, Billa: 0.85, METRO: 0.74 }, city_prices: {} },
-      { id: "chicken_fillet", name: "Пилешко филе охладено (1 кг)", prices: { Lidl: 6.49, Kaufland: 6.29, Billa: 6.89, METRO: 6.19 }, city_prices: {} },
-      { id: "pork_neck", name: "Свински врат без кост (1 кг)", prices: { Lidl: 5.89, Kaufland: 5.69, Billa: 6.19, METRO: 5.59 }, city_prices: {} },
-      { id: "minced_meat", name: "Кайма смес охладена (1 кг)", prices: { Lidl: 4.99, Kaufland: 4.89, Billa: 5.29, METRO: 4.79 }, city_prices: {} },
-      { id: "white_cheese", name: "Краве сирене саламурено (1 кг)", prices: { Lidl: 7.49, Kaufland: 7.29, Billa: 7.89, METRO: 7.15 }, city_prices: {} },
-      { id: "kashkaval", name: "Кашкавал от краве мляко (1 кг)", prices: { Lidl: 9.99, Kaufland: 9.79, Billa: 10.49, METRO: 9.59 }, city_prices: {} },
-      { id: "butter250", name: "Краве масло 82% (250 г)", prices: { Lidl: 2.69, Kaufland: 2.59, Billa: 2.89, METRO: 2.55 }, city_prices: {} },
-      { id: "bread_white", name: "Хляб бял нарязан (650 г)", prices: { Lidl: 0.89, Kaufland: 0.85, Billa: 0.95, METRO: 0.84 }, city_prices: {} },
-      { id: "bread_whole", name: "Хляб пълнозърнест (500 г)", prices: { Lidl: 1.09, Kaufland: 1.05, Billa: 1.15, METRO: 1.02 }, city_prices: {} },
-      { id: "oil1l", name: "Слънчогледово олио (1 л)", prices: { Lidl: 1.59, Kaufland: 1.55, Billa: 1.69, METRO: 1.49 }, city_prices: {} },
-      { id: "sugar1kg", name: "Бяла захар (1 кг)", prices: { Lidl: 0.99, Kaufland: 0.95, Billa: 1.09, METRO: 0.92 }, city_prices: {} },
-      { id: "flour1kg", name: "Брашно тип 500 (1 кг)", prices: { Lidl: 0.79, Kaufland: 0.75, Billa: 0.85, METRO: 0.72 }, city_prices: {} },
-      { id: "rice1kg", name: "Ориз бисерен (1 кг)", prices: { Lidl: 1.69, Kaufland: 1.65, Billa: 1.79, METRO: 1.59 }, city_prices: {} },
-      { id: "potatoes", name: "Картофи (1 кг)", prices: { Lidl: 0.69, Kaufland: 0.65, Billa: 0.79, METRO: 0.62 }, city_prices: {} },
-      { id: "tomatoes", name: "Домати червени (1 кг)", prices: { Lidl: 2.29, Kaufland: 2.19, Billa: 2.49, METRO: 2.15 }, city_prices: {} },
-      { id: "cucumbers", name: "Краставици дългоплодни (1 кг)", prices: { Lidl: 1.99, Kaufland: 1.89, Billa: 2.19, METRO: 1.85 }, city_prices: {} },
-      { id: "bananas", name: "Банани (1 кг)", prices: { Lidl: 1.49, Kaufland: 1.45, Billa: 1.59, METRO: 1.42 }, city_prices: {} },
-      { id: "apples", name: "Ябълки червени (1 кг)", prices: { Lidl: 1.19, Kaufland: 1.15, Billa: 1.29, METRO: 1.09 }, city_prices: {} },
-      { id: "coffee_beans", name: "Кафе на зърна (1 кг)", prices: { Lidl: 12.99, Kaufland: 12.49, Billa: 13.99, METRO: 11.99 }, city_prices: {} },
-      { id: "water15", name: "Минерална вода (1.5 л)", prices: { Lidl: 0.45, Kaufland: 0.42, Billa: 0.49, METRO: 0.39 }, city_prices: {} }
-    ]
-  };
+function allItems() { return db.items.concat(cust); }
+function getP(it) { return (it.city_prices && it.city_prices[city]) ? it.city_prices[city] : (it.prices || {}); }
 
-  let db = JSON.parse(localStorage.getItem("cm_db_cache") || "null") || FALLBACK_DB;
-  let selectedCity = localStorage.getItem("cm_city") || "Русе";
-  let cart = JSON.parse(localStorage.getItem("cm_cart") || "[]");
-  let customItems = JSON.parse(localStorage.getItem("cm_custom") || "[]");
-
-  function setupUI() {
-    const citySel = document.getElementById("citySelect");
-    const cities = db.cities && db.cities.length ? db.cities : FALLBACK_DB.cities;
-    if (!cities.includes(selectedCity)) selectedCity = cities[0];
-    citySel.innerHTML = cities.map(c => `<option value="${c}" ${c === selectedCity ? "selected" : ""}>📍 ${c}</option>`).join("");
-    document.getElementById("updateInfo").textContent = "Обновено: " + (db.updated_at || "днес");
-    renderSuggestions();
-    renderAll();
-  }
-
-  async function loadRemotePrices(manual = false) {
-    if (manual) document.getElementById("updateInfo").textContent = "Обновяване...";
-    try {
-      const res = await fetch(REMOTE_PRICES_URL + "?t=" + Date.now(), { cache: "no-store" });
-      if (res.ok) {
-        const remoteDb = await res.json();
-        if (remoteDb && Array.isArray(remoteDb.items) && remoteDb.items.length > 0) {
-          db = remoteDb;
-          localStorage.setItem("cm_db_cache", JSON.stringify(db));
-        }
-      }
-    } catch (e) {}
-    setupUI();
-  }
-
-  function changeCity() {
-    selectedCity = document.getElementById("citySelect").value;
-    localStorage.setItem("cm_city", selectedCity);
-    renderSuggestions();
-    renderAll();
-  }
-
-  function getAllItems() {
-    return [...(db.items || []), ...customItems];
-  }
-
-  function getItemPricesForCity(item) {
-    if (item.city_prices && item.city_prices[selectedCity]) {
-      return item.city_prices[selectedCity];
+function ui() {
+  const cs = db.cities && db.cities.length ? db.cities : BASE.cities;
+  if (!cs.includes(city)) city = cs[0];
+  document.getElementById("city").innerHTML = cs.map(c => `<option value="${c}" ${c===city?"selected":""}>📍 ${c}</option>`).join("");
+  document.getElementById("info").textContent = "Обновено: " + (db.updated_at || "днес");
+  drawSug(); drawCart();
+}
+async function sync(m) {
+  if (m) document.getElementById("info").textContent = "Обновяване...";
+  try {
+    const r = await fetch(URL_DB + "?t=" + Date.now());
+    if (r.ok) {
+      const d = await r.json();
+      if (d && Array.isArray(d.items) && d.items.length) { db = d; localStorage.setItem("cm_db", JSON.stringify(db)); }
     }
-    return item.prices || {};
-  }
-
-  function renderSuggestions() {
-    const q = document.getElementById("searchInput").value.trim().toLowerCase();
-    const box = document.getElementById("suggestions");
-    const all = getAllItems();
-    const filtered = q
-      ? all.filter(it => it.name.toLowerCase().includes(q))
-      : all.slice(0, 8);
-
-    if (!filtered.length) {
-      box.innerHTML = `<div style="padding:10px 4px; font-size:13px; color:#6b7280;">Няма намерен продукт. Натисни <b>+ Нов</b>, за да го добавиш.</div>`;
-      return;
-    }
-
-    box.innerHTML = filtered.map(it => {
-      const p = getItemPricesForCity(it);
-      const valid = STORES.map(s => p[s]).filter(v => typeof v === "number" && v > 0);
-      const minP = valid.length ? Math.min(...valid).toFixed(2) + " €" : "—";
-      return `
-        <div class="sugg-item">
-          <div>
-            <div class="sugg-title">${it.name}</div>
-            <div class="sugg-prices">Най-ниска цена: <b>${minP}</b></div>
-          </div>
-          <button class="btn" style="padding:7px 11px; font-size:13px;" onclick="addToCart('${it.id}')">+ Добави</button>
-        </div>
-      `;
+  } catch(e) {}
+  ui();
+}
+function setCity() { city = document.getElementById("city").value; localStorage.setItem("cm_city", city); drawSug(); drawCart(); }
+function drawSug() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const list = q ? allItems().filter(x => x.name.toLowerCase().includes(q)) : allItems().slice(0, 7);
+  document.getElementById("sug").innerHTML = list.length ? list.map(it => {
+    const p = getP(it), vs = STORES.map(s => p[s]).filter(v => typeof v === "number" && v > 0);
+    return `<div class="sitem"><div><div class="stitle">${it.name}</div><div class="sprice">От <b>${vs.length ? Math.min(...vs).toFixed(2)+" €" : "—"}</b></div></div><button class="btn" onclick="add('${it.id}')">+ Добави</button></div>`;
+  }).join("") : `<div style="padding:8px;font-size:12px;color:#6b7280">Няма такъв продукт. Натисни + Нов.</div>`;
+}
+function add(id) {
+  const f = cart.find(x => x.id === id);
+  if (f) f.qty++; else cart.unshift({id, qty:1, chk:false});
+  save(); drawCart();
+}
+function qty(id, d) {
+  const i = cart.findIndex(x => x.id === id);
+  if (i < 0) return;
+  cart[i].qty += d;
+  if (cart[i].qty <= 0) cart.splice(i, 1);
+  save(); drawCart();
+}
+function tog(id) { const f = cart.find(x => x.id === id); if (f) f.chk = !f.chk; save(); drawCart(); }
+function clr() { cart = cart.filter(x => !x.chk); save(); drawCart(); }
+function save() { localStorage.setItem("cm_cart2", JSON.stringify(cart)); }
+function drawCart() {
+  const all = allItems(), tot = {Lidl:0,Kaufland:0,Billa:0,METRO:0}, cnt = {Lidl:0,Kaufland:0,Billa:0,METRO:0};
+  let split = 0;
+  document.getElementById("cnt").textContent = cart.length;
+  document.getElementById("list").innerHTML = cart.length ? cart.map(c => {
+    const it = all.find(x => x.id === c.id); if (!it) return "";
+    const p = getP(it); let rmin = Infinity;
+    STORES.forEach(s => { const v = p[s]; if (typeof v === "number" && v > 0) { tot[s] += v * c.qty; cnt[s]++; if (v < rmin) rmin = v; } });
+    if (rmin < Infinity) split += rmin * c.qty;
+    const cells = STORES.map(s => {
+      const v = p[s], best = typeof v === "number" && v === rmin;
+      return `<div class="cell ${best?"best":""}">${s}<br>${typeof v==="number"&&v>0?(v*c.qty).toFixed(2)+" €":"—"}</div>`;
     }).join("");
-  }
-
-  function addToCart(id) {
-    const existing = cart.find(c => c.id === id);
-    if (existing) {
-      existing.qty += 1;
-    } else {
-      cart.unshift({ id, qty: 1, checked: false });
-    }
-    saveCart();
-    renderAll();
-  }
-
-  function updateQty(id, delta) {
-    const idx = cart.findIndex(c => c.id === id);
-    if (idx === -1) return;
-    cart[idx].qty += delta;
-    if (cart[idx].qty <= 0) cart.splice(idx, 1);
-    saveCart();
-    renderAll();
-  }
-
-  function toggleCheck(id) {
-    const item = cart.find(c => c.id === id);
-    if (item) item.checked = !item.checked;
-    saveCart();
-    renderAll();
-  }
-
-  function clearChecked() {
-    cart = cart.filter(c => !c.checked);
-    saveCart();
-    renderAll();
-  }
-
-  function saveCart() {
-    localStorage.setItem("cm_cart", JSON.stringify(cart));
-  }
-
-  function renderAll() {
-    const allItems = getAllItems();
-    const totals = { Lidl: 0, Kaufland: 0, Billa: 0, METRO: 0 };
-    const foundCounts = { Lidl: 0, Kaufland: 0, Billa: 0, METRO: 0 };
-    let splitBestTotal = 0;
-
-    document.getElementById("itemCount").textContent = cart.length;
-
-    const cartHtml = cart.map(entry => {
-      const product = allItems.find(i => i.id === entry.id);
-      if (!product) return "";
-      const prices = getItemPricesForCity(product);
-
-      let rowMin = Infinity;
-      STORES.forEach(s => {
-        const val = prices[s];
-        if (typeof val === "number" && val > 0) {
-          totals[s] += val * entry.qty;
-          foundCounts[s] += 1;
-          if (val < rowMin) rowMin = val;
-        }
-      });
-      if (rowMin < Infinity) splitBestTotal += rowMin * entry.qty;
-
-      const cells = STORES.map(s => {
-        const val = prices[s];
-        const isBest = typeof val === "number" && val === rowMin;
-        const label = typeof val === "number" && val > 0 ? (val * entry.qty).toFixed(2) + " €" : "—";
-        return `<div class="mini-cell ${isBest ? "best" : ""}">${s}<br>${label}</div>`;
-      }).join("");
-
-      return `
-        <div class="cart-item ${entry.checked ? "checked" : ""}">
-          <div class="cart-top">
-            <div class="cart-left" onclick="toggleCheck('${entry.id}')">
-              <input type="checkbox" ${entry.checked ? "checked" : ""} onchange="event.stopPropagation(); toggleCheck('${entry.id}')" />
-              <div class="cart-name">${product.name}</div>
-            </div>
-            <div class="qty-controls">
-              <button class="qty-btn" onclick="updateQty('${entry.id}', -1)">−</button>
-              <span class="qty-val">${entry.qty}</span>
-              <button class="qty-btn" onclick="updateQty('${entry.id}', 1)">+</button>
-            </div>
-          </div>
-          <div class="cart-breakdown">${cells}</div>
-        </div>
-      `;
-    }).join("");
-
-    document.getElementById("cartList").innerHTML = cartHtml || `<div class="empty-msg">Списъкът ти е празен.<br>Избери продукти от списъка горе, за да сравниш магазините.</div>`;
-
-    const maxCoverage = Math.max(...STORES.map(s => foundCounts[s]));
-    let winnerStore = null;
-    let minTotal = Infinity;
-    let maxTotal = 0;
-
-    STORES.forEach(s => {
-      if (cart.length > 0 && foundCounts[s] === maxCoverage && totals[s] > 0) {
-        if (totals[s] < minTotal) {
-          minTotal = totals[s];
-          winnerStore = s;
-        }
-        if (totals[s] > maxTotal) maxTotal = totals[s];
-      }
-    });
-
-    document.getElementById("storesGrid").innerHTML = STORES.map(s => {
-      const t = totals[s];
-      const bgn = (t * BGN_RATE).toFixed(2);
-      const isWin = s === winnerStore && cart.length > 0;
-      const diff = (maxTotal - t).toFixed(2);
-      return `
-        <div class="store-card ${isWin ? "winner" : ""}">
-          ${isWin ? `<div class="badge">Най-евтино</div>` : ""}
-          <div class="store-name">${s}</div>
-          <div class="store-total">${t.toFixed(2)} €</div>
-          <div class="store-bgn">≈ ${bgn} лв.</div>
-          <div class="store-sub">
-            ${cart.length === 0 ? "Добави продукти" : (isWin && diff > 0 ? `Спестяваш ${diff} €` : `${foundCounts[s]}/${cart.length} продукта`)}
-          <
+    return `<div class="citem ${c.chk?"chk":""}"><div class="ctop"><div class="cleft" onclick="tog('${c.id}')"><input type="checkbox" ${c.chk?"checked":""}><span class="cname">${it.name}</span></div><div style="display:flex;align-items:center;gap:6px"><button class="qbtn" onclick="qty('${c.id}',-1)">−</button><b>${c.qty}</b><button class="qbtn" onclick="qty('${c.id}',1)">+</button></div></div><div class="mini">${cells}</div></div>`;
+  }).join("") : `<div style="text-align:center;color:#6b7280;padding:24px;font-size:13px">Избери продукти от списъка горе.</div>`;
+  const maxC = Math.max(...STORES.map(s => cnt[s]));
+  let win = null, minT = Infinity, maxT = 0;
+  STORES.forEach(s => { if (cart.length && cnt[s] === maxC && tot[s] > 0) { if (tot[s] < minT) { minT = tot[s]; win = s; } if (tot[s] > maxT) maxT = tot[s]; } });
+  document.getElementById("grid").innerHTML = STORES.map(s => {
+    const t = tot[s], isW = s === win && cart.length > 0, diff = (maxT - t).toFixed(2);
+    return `<div class="card ${isW?"win":""}">${isW?'<div class="badge">Най-евтино</div>':''}<div class="sname">${s}</div><div class="stotal">${t.toFixed(2)} €</div><div class="sbgn">≈ ${(t*RATE).toFixed(2)} лв.</div><div class="ssub">${!cart.length?"Добави продукти":(isW&&diff>0?`Спестяваш ${diff} €`:`${cnt[s]}/${cart.length} продукта`)}</div></div>`;
+  }).join("");
+  const tip = document.getElementById("tip");
+  if (cart.length && win && (minT - split) >= 0.20) { tip.style.display = "flex"; tip.innerHTML = `<span>💡 Най-евтино по отделно:</span><b>${split.toFixed(2)} €</b>`; }
+  else tip.style.display = "none";
+}
+function openM() { document.getElementById("cn").value = document.getElementById("q").value; document.getElementById("mod").classList.add("open"); }
+function closeM() { document.getElementById("mod").classList.remove("open"); }
+function saveM() {
+  const n = document.getElementById("cn").value.trim(); if (!n) return;
+  const it = {id:"c_"+Date.now(),name:n,prices:{Lidl:+document.getElementById("c1").value||0,Kaufland:+document.getElementById("c2").value||0,Billa:+document.getElementById("c3").value||0,METRO:+document.getElementById("c4").value||0}};
+  cust.push(it); localStorage.setItem("cm_cust", JSON.stringify(cust));
+  ["cn","c1","c2","c3","c4"].forEach(i => document.getElementById(i).value = "");
+  closeM(); add(it.id); drawSug();
+}
+function share() {
+  if (!cart.length) return;
+  const all = allItems(), txt = `🛒 Списък (${city}):\n` + cart.map(c => `${c.chk?"✅":"⬜"} ${(all.find(x=>x.id===c.id)||{}).name||""} x${c.qty}`).join("\n");
+  if (navigator.share) navigator.share({text:txt}); else { navigator.clipboard.writeText(txt); alert("Копирано!"); }
+}
+ui(); sync(0);
+</script>
+</body>
+</html>
