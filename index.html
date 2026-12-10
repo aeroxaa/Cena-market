@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CenaMarket</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,sans-serif;background:#f3f4f6;color:#111827;padding-bottom:70px}
+header{background:#059669;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:20}
+.top,.meta,.row,.lhdr,.ctop,.cleft,.cell-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.logo{font-size:18px;font-weight:800}
+select{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 8px;font-size:14px;font-weight:600}
+select option{color:#111;background:#fff}
+.meta{font-size:11px;margin-top:6px}
+.rbtn{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700}
+.wrap{max-width:600px;margin:0 auto;padding:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.card{background:#fff;border:2px solid #e5e7eb;border-radius:12px;padding:10px;position:relative}
+.card.win{background:#ecfdf5;border-color:#10b981}
+.badge{position:absolute;top:-8px;right:8px;background:#059669;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px}
+.stotal{font-size:20px;font-weight:800;margin:2px 0}
+.sbgn{font-size:11px;color:#6b7280}
+.ssub{font-size:11px;color:#047857;font-weight:600;margin-top:2px}
+.tip{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px;display:none;justify-content:space-between}
+.box,.citem{background:#fff;border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+input[type=text],input[type=number]{width:100%;padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+.btn{background:#059669;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.btn2{background:#fff;color:#047857;border:1px solid #059669}
+.btn3{background:#fee2e2;color:#b91c1c}
+.sug{margin-top:6px;max-height:200px;overflow-y:auto}
+.sitem{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #f3f4f6;gap:6px}
+.citem.chk{opacity:.5}
+.citem.chk .cname{text-decoration:line-through}
+.cleft{justify-content:flex-start;flex:1}
+.cname{font-weight:700;font-size:14px}
+.qbtn{width:28px;height:28px;border-radius:6px;border:1px solid #d1d5db;background:#f9fafb;font-weight:800}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed #e5e7eb;font-size:11px}
+.cell{background:#f9fafb;border-radius:6px;padding:6px}
+.cell.best{background:#d1fae5;color:#065f46}
+.cell-top{font-weight:700}
+.brand{font-size:10px;color:#4b5563;margin-top:3px;line-height:1.25}
+.cell.best .brand{color:#065f46}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:400px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo">🛒 CenaMarket v2</div><select id="city" onchange="setCity()"></select></div>
+  <div class="meta"><span id="info">Зареждане...</span><button class="rbtn" onclick="sync(1)">🔄 Обнови</button></div>
+</header>
+<div class="wrap">
+  <div id="grid" class="grid"></div>
+  <div id="tip" class="tip"></div>
+  <div class="box">
+    <div class="row"><input type="text" id="q" placeholder="Търси продукт..." oninput="drawSug()"><button class="btn btn2" onclick="openM()">+ Нов</button></div>
+    <div id="sug" class="sug"></div>
+  </div>
+  <div class="lhdr"><b style="font-size:15px">Списък (<span id="cnt">0</span>)</b><div class="row"><button class="btn btn2" onclick="share()">Сподели</button><button class="btn btn3" onclick="clr()">Изчисти ✓</button></div></div>
+  <div id="list"></div>
+</div>
+<div id="mod" class="modal"><div class="mbox">
+  <b style="display:block;margin-bottom:8px">Нов продукт (€)</b>
+  <input type="text" id="cn" placeholder="Име и марка">
+  <div class="mgrid"><input type="number" step="0.01" id="c1" placeholder="Lidl (€)"><input type="number" step="0.01" id="c2" placeholder="Kaufland (€)"><input type="number" step="0.01" id="c3" placeholder="Billa (€)"><input type="number" step="0.01" id="c4" placeholder="METRO (€)"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn btn2" onclick="closeM()">Отказ</button><button class="btn" onclick="saveM()">Добави</button></div>
+</div></div>
+<script>
+const RATE=1.95583,STORES=["Lidl","Kaufland","Billa","METRO"],URL_DB="https://raw.githubusercontent.com/aeroxaa/Cena-market/main/prices.json";
+const BASE={updated_at:"10.12.2026",cities:["Русе","София","Пловдив","Варна","Бургас","Стара Загора","Плевен","Велико Търново","Благоевград","Добрич","Шумен","Хасково"],items:[{id:"eggs10",name:"Яйца размер M (10 бр.)",prices:{Lidl:2.19,Kaufland:2.15,Billa:2.35,METRO:2.09}},{id:"milk3",name:"Прясно мляко 3% (1 л)",prices:{Lidl:1.39,Kaufland:1.35,Billa:1.49,METRO:1.32}},{id:"yogurt36",name:"Кисело мляко 3.6% (400 г)",prices:{Lidl:0.79,Kaufland:0.75,Billa:0.85,METRO:0.74}},{id:"chicken_fillet",name:"Пилешко филе (1 кг)",prices:{Lidl:6.49,Kaufland:6.29,Billa:6.89,METRO:6.19}},{id:"white_cheese",name:"Краве сирене (1 кг)",prices:{Lidl:7.49,Kaufland:7.29,Billa:7.89,METRO:7.15}},{id:"kashkaval",name:"Кашкавал (1 кг)",prices:{Lidl:9.99,Kaufland:9.79,Billa:10.49,METRO:9.59}},{id:"butter250",name:"Краве масло 82% (250 г)",prices:{Lidl:2.69,Kaufland:2.59,Billa:2.89,METRO:2.55}},{id:"bread_white",name:"Хляб бял (650 г)",prices:{Lidl:0.89,Kaufland:0.85,Billa:0.95,METRO:0.84}},{id:"oil1l",name:"Олио слънчогледово (1 л)",prices:{Lidl:1.59,Kaufland:1.55,Billa:1.69,METRO:1.49}},{id:"bananas",name:"Банани (1 кг)",prices:{Lidl:1.49,Kaufland:1.45,Billa:1.59,METRO:1.42}}]};
+function ls(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+let db=ls("cm_db",BASE),city=localStorage.getItem("cm_city")||"Русе",cart=ls("cm_cart2",[]),cust=ls("cm_cust",[]);
+if(!Array.isArray(db.items)||!db.items.length)db=BASE;
+const all=()=>db.items.concat(cust),getP=i=>(i.city_prices&&i.city_prices[city])||i.prices||{},getN=i=>(i.city_names&&i.city_names[city])||i.names||{};
+function ui(){const cs=db.cities&&db.cities.length?db.cities:BASE.cities;if(!cs.includes(city))city=cs[0];document.getElementById("city").innerHTML=cs.map(c=>`<option value="${c}" ${c===city?"selected":""}>📍 ${c}</option>`).join("");document.getElementById("info").textContent="Обновено: "+(db.updated_at||"днес");drawSug();drawCart()}
+async function sync(m){if(m)document.getElementById("info").textContent="Обновяване...";try{const r=await fetch(URL_DB+"?t="+Date.now());if(r.ok){const d=await r.json();if(d&&Array.isArray(d.items)&&d.items.length){db=d;localStorage.setItem("cm_db",JSON.stringify(db))}}}catch(e){}ui()}
+function setCity(){city=document.getElementById("city").value;localStorage.setItem("cm_city",city);drawSug();drawCart()}
+function drawSug(){const q=document.getElementById("q").value.trim().toLowerCase(),l=q?all().filter(x=>x.name.toLowerCase().includes(q)):all().slice(0,7);document.getElementById("sug").innerHTML=l.length?l.map(it=>{const p=getP(it),vs=STORES.map(s=>p[s]).filter(v=>typeof v==="number"&&v>0);return`<div class="sitem"><div><div style="font-size:13px;font-weight:600">${it.name}</div><div class="sbgn">От <b>${vs.length?Math.min(...vs).toFixed(2)+" €":"—"}</b></div></div><button class="btn" onclick="add('${it.id}')">+ Добави</button></div>`}).join(""):`<div style="padding:8px;font-size:12px;color:#6b7280">Няма такъв продукт.</div>`}
+function add(id){const f=cart.find(x=>x.id===id);f?f.qty++:cart.unshift({id,qty:1,chk:false});save();drawCart()}
+function qty(id,d){const i=cart.findIndex(x=>x.id===id);if(i<0)return;cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);save();drawCart()}
+function tog(id){const f=cart.find(x=>x.id===id);if(f)f.chk=!f.chk;save();drawCart()}
+function clr(){cart=cart.filter(x=>!x.chk);save();drawCart()}
+function save(){localStorage.setItem("cm_cart2",JSON.stringify(cart))}
+function drawCart(){const items=all(),tot={Lidl:0,Kaufland:0,Billa:0,METRO:0},cnt={Lidl:0,Kaufland:0,Billa:0,METRO:0};let split=0;document.getElementById("cnt").textContent=cart.length;document.getElementById("list").innerHTML=cart.length?cart.map(c=>{const it=items.find(x=>x.id===c.id);if(!it)return"";const p=getP(it),n=getN(it);let rmin=Infinity;STORES.forEach(s=>{const v=p[s];if(typeof v==="number"&&v>0){tot[s]+=v*c.qty;cnt[s]++;if(v<rmin)rmin=v}});if(rmin<Infinity)split+=rmin*c.qty;const cells=STORES.map(s=>{const v=p[s],best=typeof v==="number"&&v===rmin,b=n[s]||"Обнови цените (🔄)";return`<div class="cell ${best?"best":""}"><div class="cell-top"><span>${s}</span><span>${typeof v==="number"&&v>0?(v*c.qty).toFixed(2)+" €":"—"}</span></div><div class="brand">${b}</div></div>`}).join("");return`<div class="citem ${c.chk?"chk":""}"><div class="ctop"><div class="cleft" onclick="tog('${c.id}')"><input type="checkbox" ${c.chk?"checked":""}><span class="cname">${it.name}</span></div><div class="row"><button class="qbtn" onclick="qty('${c.id}',-1)">−</button><b>${c.qty}</b><button class="qbtn" onclick="qty('${c.id}',1)">+</button></div></div><div class="mini">${cells}</div></div>`}).join(""):`<div style="text-align:center;color:#6b7280;padding:20px;font-size:13px">Избери продукти от списъка горе.</div>`;const maxC=Math.max(...STORES.map(s=>cnt[s]));let win=null,minT=Infinity,maxT=0;STORES.forEach(s=>{if(cart.length&&cnt[s]===maxC&&tot[s]>0){if(tot[s]<minT){minT=tot[s];win=s}if(tot[s]>maxT)maxT=tot[s]}});document.getElementById("grid").innerHTML=STORES.map(s=>{const t=tot[s],isW=s===win&&cart.length>0,diff=(maxT-t).toFixed(2);return`<div class="card ${isW?"win":""}">${isW?'<div class="badge">Най-евтино</div>':''}<div style="font-weight:800;font-size:14px">${s}</div><div class="stotal">${t.toFixed(2)} €</div><div class="sbgn">≈ ${(t*RATE).toFixed(2)} лв.</div><div class="ssub">${!cart.length?"Добави продукти":(isW&&diff>0?`Спестяваш ${diff} €`:`${cnt[s]}/${cart.length} продукта`)}</div></div>`}).join("");const tip=document.getElementById("tip");if(cart.length&&win&&(minT-split)>=0.20){tip.style.display="flex";tip.innerHTML=`<span>💡 Най-евтино по отделно:</span><b>${split.toFixed(2)} €</b>`}else tip.style.display="none"}
+function openM(){document.getElementById("cn").value=document.getElementById("q").value;document.getElementById("mod").classList.add("open")}
+function closeM(){document.getElementById("mod").classList.remove("open")}
+function saveM(){const n=document.getElementById("cn").value.trim();if(!n)return;const it={id:"c_"+Date.now(),name:n,prices:{Lidl:+document.getElementById("c1").value||0,Kaufland:+document.getElementById("c2").value||0,Billa:+document.getElementById("c3").value||0,METRO:+document.getElementById("c4").value||0}};cust.push(it);localStorage.setItem("cm_cust",JSON.stringify(cust));["cn","c1","c2","c3","c4"].forEach(i=>document.getElementById(i).value="");closeM();add(it.id);drawSug()}
+function share(){if(!cart.length)return;const items=all(),txt=`🛒 Списък (${city}):\n`+cart.map(c=>`${c.chk?"✅":"⬜"} ${(items.find(x=>x.id===c.id)||{}).name||""} x${c.qty}`).join("\n");if(navigator.share)navigator.share({text:txt});else{navigator.clipboard.writeText(txt);alert("Копирано!")}}
+ui();sync(0);
+</script>
+</body>
+</html>
