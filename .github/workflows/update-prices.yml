@@ -98,7 +98,7 @@ jobs:
               clean = sorted(set(t for t in tokens if len(t) > 1 and t not in STOP_WORDS))
               return "|".join(clean[:6]) if clean else s[:40]
 
-          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/3.0)"}
+          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/3.1)"}
           today = datetime.date.today()
           urls = [(today - datetime.timedelta(days=d)).strftime("https://kolkostruva.bg/opendata_files/%Y-%m-%d.zip") for d in range(0, 5)]
 
@@ -149,7 +149,7 @@ jobs:
                       cl = col.lower()
                       if any(k in cl for k in ("населено", "екатте", "ekatte")):
                           city_idx = idx
-                      elif any(k in cl for k in ("наименование", "продукт", "стока")):
+                      elif "наименование" in cl and not any(k in cl for k in ("код", "номер", "категория", "обект")):
                           name_idx = idx
                       elif "цена" in cl:
                           price_idxs.append(idx)
@@ -161,7 +161,7 @@ jobs:
                       city = detect_city_row(row, city_idx)
                       if not city: continue
                       prod_name = re.sub(r"\s+", " ", row[name_idx].strip())
-                      if len(prod_name) < 2: continue
+                      if len(prod_name) < 2 or prod_name.isdigit(): continue
 
                       valid_prices = [parse_price(row[i]) for i in price_idxs if i < len(row)]
                       valid_prices = [p for p in valid_prices if p is not None]
@@ -198,7 +198,7 @@ jobs:
               with open(f"prices_{slug}.json", "w", encoding="utf-8") as f:
                   json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
 
-          print("Готово! Записани са 100% от продуктите за всички градове.")
+          print("Готово! Записани са имената и цените за всички градове.")
           PY
 
       - name: Запазване на каталозите
@@ -207,7 +207,7 @@ jobs:
           git config user.email "bot@cenamarket.local"
           git add prices_*.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: пълен каталог без лимити [skip ci]"
+            git commit -m "chore: поправка на имената на продуктите [skip ci]"
             git push
           fi
           
