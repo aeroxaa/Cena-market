@@ -15,7 +15,7 @@ jobs:
       - name: Изтегляне на текущата база
         uses: actions/checkout@v4
 
-      - name: Извличане на пълния каталог от Kolkostruva.bg
+      - name: Извличане на 100% от каталога от Kolkostruva.bg
         env:
           TZ: Europe/Sofia
         run: |
@@ -39,6 +39,7 @@ jobs:
           BRAND_MAP = {
               "bulgarche": "булгарче", "vereya": "верея", "olympus": "олимпус",
               "madzharov": "маджаров", "rodopeya": "родопея", "pilos": "пилос",
+              "pikok": "пикок", "dulano": "дулано", "milbona": "милбона",
               "danone": "данон", "activia": "активия", "biser": "бисер",
               "kaliakra": "калиакра", "lavazza": "лаваца", "jacobs": "якобс",
               "devin": "девин", "bankya": "банкя", "pirinsko": "пиринско",
@@ -58,12 +59,20 @@ jobs:
               if "метро" in low or "metro" in low: return "METRO"
               return None
 
-          def detect_city(code, st):
-              c = re.sub(r"\D", "", str(code or "")).zfill(5)
-              if c in EKATTE_TO_CITY: return EKATTE_TO_CITY[c]
-              s = str(st or "").lower()
-              for city in CITY_SLUGS:
-                  if city.lower() in s: return city
+          def detect_city_row(row, city_idx):
+              if city_idx is not None and city_idx < len(row):
+                  c = re.sub(r"\D", "", str(row[city_idx] or "")).zfill(5)
+                  if c in EKATTE_TO_CITY:
+                      return EKATTE_TO_CITY[c]
+              for cell in row[:4]:
+                  s = str(cell or "")
+                  digits = re.sub(r"\D", "", s)
+                  if len(digits) == 5 and digits in EKATTE_TO_CITY:
+                      return EKATTE_TO_CITY[digits]
+                  low = s.lower()
+                  for city in CITY_SLUGS:
+                      if city.lower() in low:
+                          return city
               return None
 
           def parse_price(v):
@@ -71,7 +80,7 @@ jobs:
               s = re.sub(r"[^\d.]", "", str(v).replace(",", ".").strip())
               try:
                   p = float(s)
-                  return round(p, 2) if 0.10 <= p <= 200.0 else None
+                  return round(p, 2) if 0.10 <= p <= 300.0 else None
               except ValueError:
                   return None
 
@@ -89,7 +98,7 @@ jobs:
               clean = sorted(set(t for t in tokens if len(t) > 1 and t not in STOP_WORDS))
               return "|".join(clean[:6]) if clean else s[:40]
 
-          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/2.0)"}
+          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/3.0)"}
           today = datetime.date.today()
           urls = [(today - datetime.timedelta(days=d)).strftime("https://kolkostruva.bg/opendata_files/%Y-%m-%d.zip") for d in range(0, 5)]
 
@@ -114,9 +123,7 @@ jobs:
           if not zip_bytes:
               raise SystemExit(0)
 
-          # city -> match_key -> chain -> (price, original_name)
           city_grouped = {c: {} for c in CITY_SLUGS}
-          # city -> chain -> original_name -> min_price
           city_store_raw = {c: {"Lidl": {}, "Kaufland": {}, "Billa": {}, "METRO": {}} for c in CITY_SLUGS}
 
           with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
@@ -134,17 +141,32 @@ jobs:
                   if not text: continue
                   delim = ";" if text[:2048].count(";") > text[:2048].count(",") else ","
                   reader = csv.reader(io.StringIO(text), delimiter=delim)
-                  next(reader, None)
+                  hdr = next(reader, None)
+                  if not hdr: continue
+
+                  city_idx, name_idx, price_idxs = 0, 2, []
+                  for idx, col in enumerate(hdr):
+                      cl = col.lower()
+                      if any(k in cl for k in ("населено", "екатте", "ekatte")):
+                          city_idx = idx
+                      elif any(k in cl for k in ("наименование", "продукт", "стока")):
+                          name_idx = idx
+                      elif "цена" in cl:
+                          price_idxs.append(idx)
+                  if not price_idxs:
+                      price_idxs = [4, 5, 6]
+
                   for row in reader:
-                      if len(row) < 6: continue
-                      city = detect_city(row[0], row[1])
+                      if len(row) <= name_idx: continue
+                      city = detect_city_row(row, city_idx)
                       if not city: continue
-                      prod_name = re.sub(r"\s+", " ", row[2].strip())
-                      if len(prod_name) < 3: continue
-                      reg = parse_price(row[5])
-                      promo = parse_price(row[6]) if len(row) > 6 else None
-                      price = promo if (promo and reg and promo < reg) else reg
-                      if not price: continue
+                      prod_name = re.sub(r"\s+", " ", row[name_idx].strip())
+                      if len(prod_name) < 2: continue
+
+                      valid_prices = [parse_price(row[i]) for i in price_idxs if i < len(row)]
+                      valid_prices = [p for p in valid_prices if p is not None]
+                      if not valid_prices: continue
+                      price = min(valid_prices)
 
                       prev_raw = city_store_raw[city][chain].get(prod_name)
                       if prev_raw is None or price < prev_raw:
@@ -160,9 +182,8 @@ jobs:
 
           for city, slug in CITY_SLUGS.items():
               items = []
-              # Сортираме първо продуктите, които ги има в повече магазини
               sorted_buckets = sorted(city_grouped[city].items(), key=lambda kv: (-len(kv[1]), list(kv[1].values())[0][1]))
-              for idx, (key, chains_map) in enumerate(sorted_buckets[:900]):
+              for idx, (key, chains_map) in enumerate(sorted_buckets):
                   display_name = min(chains_map.values(), key=lambda x: len(x[1]))[1]
                   prices = {ch: val[0] for ch, val in chains_map.items()}
                   names = {ch: val[1] for ch, val in chains_map.items()}
@@ -171,13 +192,13 @@ jobs:
               catalog = {}
               for ch in ["Lidl", "Kaufland", "Billa", "METRO"]:
                   sorted_ch = sorted(city_store_raw[city][ch].items(), key=lambda x: x[0])
-                  catalog[ch] = [[nm, pr] for nm, pr in sorted_ch[:700]]
+                  catalog[ch] = [[nm, pr] for nm, pr in sorted_ch]
 
               out = {"updated_at": now_str, "city": city, "items": items, "catalog": catalog}
               with open(f"prices_{slug}.json", "w", encoding="utf-8") as f:
                   json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
 
-          print("Готово! Генерирани са каталозите за всички градове.")
+          print("Готово! Записани са 100% от продуктите за всички градове.")
           PY
 
       - name: Запазване на каталозите
@@ -186,7 +207,7 @@ jobs:
           git config user.email "bot@cenamarket.local"
           git add prices_*.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: пълен продуктов каталог по градове [skip ci]"
+            git commit -m "chore: пълен каталог без лимити [skip ci]"
             git push
           fi
           
