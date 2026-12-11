@@ -15,7 +15,12 @@ jobs:
       - name: Изтегляне на текущата база
         uses: actions/checkout@v4
 
-      - name: Извличане на пълния каталог от Kolkostruva.bg
+      - name: Инсталиране на браузър модул за Glovo
+        run: |
+          pip install -q playwright
+          playwright install chromium
+
+      - name: Извличане от Kolkostruva.bg и тест на Glovo (Kaufland / Billa)
         env:
           TZ: Europe/Sofia
         run: |
@@ -44,6 +49,13 @@ jobs:
               "Добрич": "dobrich", "Шумен": "shumen", "Хасково": "haskovo",
           }
 
+          GLOVO_STORES = {
+              "Русе": {
+                  "Kaufland": "https://glovoapp.com/bg/bg/ruse/stores/kaufland-rdu",
+                  "Billa": "https://glovoapp.com/bg/bg/ruse/stores/billa-rdu",
+              }
+          }
+
           BRAND_MAP = {
               "bulgarche": "булгарче", "vereya": "верея", "olympus": "олимпус",
               "madzharov": "маджаров", "rodopeya": "родопея", "pilos": "пилос",
@@ -60,6 +72,7 @@ jobs:
           }
 
           STOP_WORDS = {"масленост", "масленос", "охладено", "охладен", "опаковка", "размер", "клас", "тип", "бр"}
+          STORE_NOISE = ("еоод", "оод", "еад", "бул.", "ул.", "ж.к.", "кв.", "хипермаркет", "супермаркет")
           HAS_LETTERS = re.compile(r"[а-яА-Яa-zA-Z]{2,}")
 
           def detect_chain(text):
@@ -70,12 +83,12 @@ jobs:
               if "метро" in low or "metro" in low: return "METRO"
               return None
 
-          def detect_city_row(row, city_idx):
+          def detect_city_row(row, city_idx, fn=""):
               if city_idx is not None and city_idx < len(row):
                   c = re.sub(r"\D", "", str(row[city_idx] or "")).zfill(5)
                   if c in EKATTE_TO_CITY:
                       return EKATTE_TO_CITY[c]
-              for cell in row[:5]:
+              for cell in list(row[:6]) + [fn]:
                   s = str(cell or "")
                   digits = re.sub(r"\D", "", s)
                   if len(digits) == 5 and digits in EKATTE_TO_CITY:
@@ -100,6 +113,12 @@ jobs:
               except ValueError:
                   return None
 
+          def is_bad_name(s):
+              if not HAS_LETTERS.search(s) or len(s) < 3:
+                  return True
+              low = s.lower()
+              return any(k in low for k in STORE_NOISE)
+
           def make_key(name):
               s = name.lower().replace(",", ".")
               for lat, cyr in BRAND_MAP.items():
@@ -119,7 +138,8 @@ jobs:
               clean = sorted(set(t for t in tokens if len(t) > 1 and t not in STOP_WORDS))
               return "|".join(clean[:6]) if clean else s[:40]
 
-          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/5.0)"}
+          # 1. Извличане от Kolkostruva.bg
+          headers = {"User-Agent": "Mozilla/5.0 (CenaMarketBot/6.0)"}
           today = datetime.date.today()
           urls = [(today - datetime.timedelta(days=d)).strftime("https://kolkostruva.bg/opendata_files/%Y-%m-%d.zip") for d in range(0, 6)]
 
@@ -141,84 +161,164 @@ jobs:
               except Exception:
                   pass
 
-          if not zip_bytes:
-              raise SystemExit(0)
-
           city_store_raw = {c: {"Lidl": {}, "Kaufland": {}, "Billa": {}, "METRO": {}} for c in CITY_SLUGS}
           national_raw = {"Lidl": {}, "Kaufland": {}, "Billa": {}, "METRO": {}}
 
-          with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
-              for fn in zf.namelist():
-                  if not fn.lower().endswith(".csv"): continue
-                  file_chain = detect_chain(fn)
-                  raw = zf.read(fn)
-                  text = None
-                  for enc in ("utf-8-sig", "utf-8", "cp1251"):
-                      try:
-                          text = raw.decode(enc); break
-                      except UnicodeDecodeError:
-                          pass
-                  if not text: continue
-                  delim = ";" if text[:2048].count(";") > text[:2048].count(",") else ","
-                  reader = csv.reader(io.StringIO(text), delimiter=delim)
-                  hdr = next(reader, None)
-                  if not hdr: continue
+          if zip_bytes:
+              with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+                  for fn in zf.namelist():
+                      if not fn.lower().endswith(".csv"): continue
+                      file_chain = detect_chain(fn)
+                      raw = zf.read(fn)
+                      text = None
+                      for enc in ("utf-8-sig", "utf-8", "cp1251"):
+                          try:
+                              text = raw.decode(enc); break
+                          except UnicodeDecodeError:
+                              pass
+                      if not text: continue
+                      delim = ";" if text[:2048].count(";") > text[:2048].count(",") else ","
+                      reader = csv.reader(io.StringIO(text), delimiter=delim)
+                      hdr = next(reader, None)
+                      if not hdr: continue
 
-                  city_idx, store_idx, name_idx, price_idxs = 0, 1, 2, []
-                  for idx, col in enumerate(hdr):
-                      cl = col.lower()
-                      if any(k in cl for k in ("населено", "екатте", "ekatte")):
-                          city_idx = idx
-                      elif "обект" in cl:
-                          store_idx = idx
-                      elif ("наименование" in cl or "продукт" in cl or "стока" in cl) and not any(k in cl for k in ("код", "номер", "категория", "обект", "верига")):
-                          name_idx = idx
-                      elif "цена" in cl:
-                          price_idxs.append(idx)
-                  if not price_idxs:
-                      price_idxs = list(range(max(3, len(hdr) - 3), len(hdr)))
+                      city_idx, store_idx, name_idx, price_idxs = 0, 1, 2, []
+                      for idx, col in enumerate(hdr):
+                          cl = col.lower()
+                          if any(k in cl for k in ("населено", "екатте", "ekatte")):
+                              city_idx = idx
+                          elif "обект" in cl:
+                              store_idx = idx
+                          elif ("наименование" in cl or "продукт" in cl or "стока" in cl) and not any(k in cl for k in ("код", "номер", "категория", "обект", "верига")):
+                              name_idx = idx
+                          elif "цена" in cl:
+                              price_idxs.append(idx)
+                      if not price_idxs:
+                          price_idxs = list(range(max(3, len(hdr) - 3), len(hdr)))
 
-                  for row in reader:
-                      if len(row) <= name_idx: continue
-                      chain = file_chain or detect_chain(" ".join(row[:3]))
-                      if not chain: continue
+                      for row in reader:
+                          if len(row) <= name_idx: continue
+                          chain = file_chain or detect_chain(" ".join(row[:3]))
+                          if not chain: continue
 
-                      prod_name = re.sub(r"\s+", " ", row[name_idx].strip())
-                      if not HAS_LETTERS.search(prod_name):
-                          for alt_idx in range(len(row)):
-                              if alt_idx in (city_idx, store_idx) or alt_idx in price_idxs:
-                                  continue
-                              cand = re.sub(r"\s+", " ", row[alt_idx].strip())
-                              if HAS_LETTERS.search(cand) and len(cand) >= 3:
-                                  prod_name = cand
-                                  break
-                      if not HAS_LETTERS.search(prod_name):
-                          continue
+                          prod_name = re.sub(r"\s+", " ", row[name_idx].strip())
+                          if is_bad_name(prod_name):
+                              for alt_idx in range(len(row)):
+                                  if alt_idx in (city_idx, store_idx) or alt_idx in price_idxs:
+                                      continue
+                                  cand = re.sub(r"\s+", " ", row[alt_idx].strip())
+                                  if not is_bad_name(cand):
+                                      prod_name = cand
+                                      break
+                          if is_bad_name(prod_name):
+                              continue
 
-                      valid_prices = [parse_price(row[i]) for i in price_idxs if i < len(row)]
-                      valid_prices = [p for p in valid_prices if p is not None]
-                      if not valid_prices: continue
-                      price = min(valid_prices)
+                          valid_prices = [parse_price(row[i]) for i in price_idxs if i < len(row)]
+                          valid_prices = [p for p in valid_prices if p is not None]
+                          if not valid_prices: continue
+                          price = min(valid_prices)
 
-                      city = detect_city_row(row, city_idx)
-                      if city:
-                          prev = city_store_raw[city][chain].get(prod_name)
-                          if prev is None or price < prev:
-                              city_store_raw[city][chain][prod_name] = price
-                      else:
-                          prev_n = national_raw[chain].get(prod_name)
-                          if prev_n is None or price < prev_n:
-                              national_raw[chain][prod_name] = price
+                          city = detect_city_row(row, city_idx, fn)
+                          if city:
+                              prev = city_store_raw[city][chain].get(prod_name)
+                              if prev is None or price < prev:
+                                  city_store_raw[city][chain][prod_name] = price
+                          else:
+                              prev_n = national_raw[chain].get(prod_name)
+                              if prev_n is None or price < prev_n:
+                                  national_raw[chain][prod_name] = price
+
+          for city in CITY_SLUGS:
+              for ch in ["Lidl", "Kaufland", "Billa", "METRO"]:
+                  for nm, pr in national_raw[ch].items():
+                      if nm not in city_store_raw[city][ch]:
+                          city_store_raw[city][ch][nm] = pr
+
+          # 2. Допълване от Glovo за Русе (Kaufland и Billa)
+          def fetch_glovo_store(store_url):
+              found = {}
+              try:
+                  from playwright.sync_api import sync_playwright
+                  with sync_playwright() as p:
+                      browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+                      ctx = browser.new_context(
+                          locale="bg-BG",
+                          user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                      )
+                      page = ctx.new_page()
+
+                      def extract_from_page():
+                          items = page.evaluate("""() => {
+                              const out = [];
+                              const seen = new Set();
+                              const priceRe = /^(\\d+[.,]\\d{2})\\s*€$/;
+                              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                              let node;
+                              while ((node = walker.nextNode())) {
+                                  const txt = node.nodeValue.trim();
+                                  const m = txt.match(priceRe);
+                                  if (!m) continue;
+                                  const price = parseFloat(m[1].replace(',', '.'));
+                                  if (!(price >= 0.15 && price <= 250)) continue;
+                                  let el = node.parentElement;
+                                  for (let up = 0; up < 5 && el; up++) {
+                                      const lines = (el.innerText || '').split('\\n').map(s => s.trim()).filter(Boolean);
+                                      if (lines.length >= 2 && lines.length <= 8) {
+                                          const title = lines.find(l => l.length >= 4 && l.length <= 110 && !l.includes('€') && !/^[-+]?\\d+%?$/.test(l) && !/^(Добави|Промоция|Ново)$/i.test(l));
+                                          if (title && !seen.has(title)) {
+                                              seen.add(title);
+                                              out.push([title, price]);
+                                              break;
+                                          }
+                                      }
+                                      el = el.parentElement;
+                                  }
+                              }
+                              return out;
+                          }""")
+                          for nm, pr in items:
+                              clean_nm = re.sub(r"\s+", " ", nm.strip())
+                              if not is_bad_name(clean_nm):
+                                  prev = found.get(clean_nm)
+                                  if prev is None or pr < prev:
+                                      found[clean_nm] = round(float(pr), 2)
+
+                      page.goto(store_url, wait_until="domcontentloaded", timeout=35000)
+                      page.wait_for_timeout(3500)
+                      extract_from_page()
+
+                      # Събиране на линкове към отделите на магазина
+                      slug_part = store_url.rstrip("/").split("/")[-1]
+                      sub_urls = page.evaluate("""(slug) => {
+                          const links = Array.from(document.querySelectorAll('a[href]')).map(a => a.href);
+                          return Array.from(new Set(links.filter(h => h.includes(slug) && (h.includes('?') || h.split('/').length > 7))));
+                      }""", slug_part)
+
+                      for sub in sub_urls[:24]:
+                          try:
+                              page.goto(sub, wait_until="domcontentloaded", timeout=20000)
+                              page.wait_for_timeout(1800)
+                              extract_from_page()
+                          except Exception:
+                              continue
+
+                      browser.close()
+              except Exception as e:
+                  print("Glovo предупреждение:", store_url, e)
+              return found
+
+          for city, stores_map in GLOVO_STORES.items():
+              for chain, url in stores_map.items():
+                  glovo_items = fetch_glovo_store(url)
+                  print(f"Glovo {city} {chain} извлечени:", len(glovo_items))
+                  for nm, pr in glovo_items.items():
+                      prev = city_store_raw[city][chain].get(nm)
+                      if prev is None or pr < prev:
+                          city_store_raw[city][chain][nm] = pr
 
           now_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
 
           for city, slug in CITY_SLUGS.items():
-              for ch in ["Lidl", "Kaufland", "Billa", "METRO"]:
-                  if len(city_store_raw[city][ch]) < 50 and national_raw[ch]:
-                      for nm, pr in national_raw[ch].items():
-                          if nm not in city_store_raw[city][ch]:
-                              city_store_raw[city][ch][nm] = pr
-
               grouped = {}
               for ch in ["Lidl", "Kaufland", "Billa", "METRO"]:
                   for prod_name, price in city_store_raw[city][ch].items():
@@ -245,7 +345,7 @@ jobs:
               with open(f"prices_{slug}.json", "w", encoding="utf-8") as f:
                   json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
 
-          print("Русе бройки:", {k: len(v) for k, v in city_store_raw["Русе"].items()})
+          print("Русе общо бройки:", {k: len(v) for k, v in city_store_raw["Русе"].items()})
           PY
 
       - name: Запазване на каталозите
@@ -254,7 +354,7 @@ jobs:
           git config user.email "bot@cenamarket.local"
           git add prices_*.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: пълен каталог без лимити [skip ci]"
+            git commit -m "chore: сливане на Kolkostruva и Glovo каталози [skip ci]"
             git push
           fi
           
